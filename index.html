@@ -290,6 +290,26 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 .cloud-acct .av-lg{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:16px;font-weight:700;overflow:hidden;flex:none}
 .cloud-acct .av-lg img{width:100%;height:100%;object-fit:cover;display:block}
 .code-box{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font:11.5px/1.45 var(--f-mono);overflow:auto;color:var(--ink)}
+.ba-paper{position:relative;overflow:hidden}
+.ba-paper.has-kop-h{padding-top:16px}
+.ba-paper.has-kop-f{padding-bottom:16px}
+.ba-kop-img{display:block;width:calc(100% + 104px);margin-left:-52px;max-height:110px;object-fit:contain}
+.ba-kop-img.top{margin-top:-16px;margin-bottom:18px}
+.ba-kop-img.bot{margin-bottom:-16px;margin-top:20px}
+.kop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.kop-box{border:1px solid var(--line);border-radius:var(--r-sm);padding:13px;background:var(--surface-2);display:flex;flex-direction:column;gap:8px}
+.kop-prev{border:1px dashed #c8d5df;border-radius:6px;background:#fff;min-height:64px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px;font-size:12px;color:var(--ink-3)}
+.kop-prev img{max-width:100%;max-height:76px;object-fit:contain;display:block}
+
+/* PWA Install Button & Guide */
+.install-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft)!important;border-color:#c6d9e6!important;color:var(--accent)!important;font-weight:600}
+.install-btn:hover{background:#dce9f2!important}
+.install-steps{display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--ink)}
+.install-step{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 13px;line-height:1.5}
+.install-step b{color:var(--accent)}
+@media (max-width:900px){
+  .ba-kop-img{width:calc(100% + 40px);margin-left:-20px}
+}
 @media (max-width:900px){
   .ba-sig-grid{grid-template-columns:1fr}
   .ba-paper{padding:24px 20px;font-size:10.5pt}
@@ -327,7 +347,7 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
       </div>
     </div>
     <div class="projname" id="projname"></div>
-    <div class="top-actions"><span id="authSlot"></span><button id="btnHome" hidden>← Semua proyek</button></div>
+    <div class="top-actions"><button id="btnInstall" class="install-btn" hidden title="Install SatuProyek sebagai aplikasi di PC atau HP">⬇ Install App</button><span id="authSlot"></span><button id="btnHome" hidden>← Semua proyek</button></div>
   </div>
 </header>
 <nav class="tabs" id="tabsNav" aria-label="Modul proyek">
@@ -502,6 +522,7 @@ function blankState() {
     org: [],
     ba: { pho: null, fho: null },
     baFoto: { pho: [], fho: [] },
+    kop: { header: null, footer: null },
     ui: { tab: "proyek", week: 0, mode: "tarik", baKind: "pho", orgFilter: "semua" }
   };
 }
@@ -631,6 +652,10 @@ function normalize(s) {
   s.org = cleanOrg(s.org);
   s.ba = { pho: s.ba?.pho ? normalizeBA(s.ba.pho, s.project, "pho") : null, fho: s.ba?.fho ? normalizeBA(s.ba.fho, s.project, "fho") : null };
   s.baFoto = { pho: Array.isArray(s.baFoto?.pho) ? s.baFoto.pho : [], fho: Array.isArray(s.baFoto?.fho) ? s.baFoto.fho : [] };
+  s.kop = {
+    header: s.kop?.header && s.kop.header.id ? { id: s.kop.header.id, name: String(s.kop.header.name || "") } : null,
+    footer: s.kop?.footer && s.kop.footer.id ? { id: s.kop.footer.id, name: String(s.kop.footer.name || "") } : null
+  };
   cleanOrphans(s);
   s.id ||= uid(); s.updated ||= Date.now();
   return s;
@@ -665,7 +690,7 @@ const idb = (() => {
   const tx = (mode, fn) => open().then(db => new Promise((res, rej) => { const t = db.transaction("foto", mode), r = fn(t.objectStore("foto")); t.oncomplete = () => res(r.result); t.onerror = () => rej(t.error); }));
   return { get: k => tx("readonly", st => st.get(k)), put: (k, v) => tx("readwrite", st => st.put(v, k)), del: k => tx("readwrite", st => st.delete(k)) };
 })();
-const fotoIds = p => [...new Set([...Object.values(p.foto || {}).flat(), ...Object.values(p.baFoto || {}).flat()].map(f => f && f.id).filter(Boolean))];
+const fotoIds = p => [...new Set([...Object.values(p.foto || {}).flat(), ...Object.values(p.baFoto || {}).flat(), p.kop?.header, p.kop?.footer].map(f => f && f.id).filter(Boolean))];
 // foto dikecilkan ke sisi terpanjang 1600 px, JPEG 0.78 (±200-400 KB)
 function shrinkImg(file) {
   return new Promise((res, rej) => {
@@ -2035,17 +2060,29 @@ const segsToHTML = segs => segs.map(([t, s]) => t === "b" ? `<b>${esc(s)}</b>` :
 function renderBAPreview(b, kind) {
   const c = baParagraphs(b, kind);
   const cityLine = `${cleanTxt(b.kota) || "Cikarang"}, ${c.tp.pendek}`;
-  const sigTable = (arr, isL1) => `
+  const hasH = !!(S.kop?.header?.id), hasF = !!(S.kop?.footer?.id);
+  const kopH = hasH ? `<img class="ba-kop-img top ba-kop-h-img" alt="Header kop surat">` : "";
+  const kopF = hasF ? `<img class="ba-kop-img bot ba-kop-f-img" alt="Footer kop surat">` : "";
+  const sigTable = (arr, isL1) => {
+    const c1 = cleanTxt(arr[1]?.perusahaan), c2 = cleanTxt(arr[2]?.perusahaan);
+    const mergeOwner = !!(c1 && c1.toLowerCase() === c2.toLowerCase()) || (!c1 && !c2);
+    const p0 = arr[0] || {}, p1 = arr[1] || {}, p2 = arr[2] || {};
+    const top0 = `${isL1 ? `${esc(cityLine)}<br><br>` : ""}${p0.prefix ? `${esc(p0.prefix)}<br>` : ""}<b>${esc(cleanTxt(p0.perusahaan) || "Perusahaan")}</b>`;
+    const topRest = mergeOwner
+      ? `<td class="hd" colspan="2">${p1.prefix ? `${esc(p1.prefix)}<br>` : ""}<b>${esc(c1 || c2 || "Perusahaan")}</b></td>`
+      : `<td class="hd">${p1.prefix ? `${esc(p1.prefix)}<br>` : ""}<b>${esc(c1 || "Perusahaan")}</b></td><td class="hd">${p2.prefix ? `${esc(p2.prefix)}<br>` : ""}<b>${esc(c2 || "Perusahaan")}</b></td>`;
+    return `
     <table class="ba-ttd">
-      <tr>${arr.map((s, i) => `<td class="hd">${isL1 && i === 0 ? `${esc(cityLine)}<br>` : ""}${s.prefix ? `${esc(s.prefix)}<br>` : ""}<b>${esc(cleanTxt(s.perusahaan) || "Perusahaan")}</b></td>`).join("")}</tr>
+      <tr><td class="hd">${top0}</td>${topRest}</tr>
       <tr>${arr.map(() => `<td class="sp"></td>`).join("")}</tr>
       <tr>${arr.map(s => `<td class="nm">${esc(cleanTxt(s.nama) || "(Nama)")}</td>`).join("")}</tr>
       <tr>${arr.map(s => `<td class="jb">${esc(cleanTxt(s.jabatan) || "Jabatan")}</td>`).join("")}</tr>
     </table>`;
+  };
   return `
     <div class="ba-papers">
       <div class="ba-page-badge">Pratinjau Lembar 1 — Berita Acara Lapangan (A4 Portrait)</div>
-      <div class="ba-paper">
+      <div class="ba-paper ${hasH ? "has-kop-h" : ""} ${hasF ? "has-kop-f" : ""}">${kopH}
         <div class="ba-title">${c.l1Title.map(esc).join("<br>")}</div>
         <table class="ba-meta">
           <tr><td>Pekerjaan</td><td>:</td><td>${esc(c.judul)}</td></tr>
@@ -2053,10 +2090,10 @@ function renderBAPreview(b, kind) {
         </table>
         <p>${segsToHTML(c.l1Body)}</p>
         <p>${esc(c.l1Close)}</p>
-        ${sigTable(b.l1, true)}
+        ${sigTable(b.l1, true)}${kopF}
       </div>
       <div class="ba-page-badge">Pratinjau Lembar 2 — Berita Acara Penyerahan (A4 Portrait)</div>
-      <div class="ba-paper">
+      <div class="ba-paper ${hasH ? "has-kop-h" : ""} ${hasF ? "has-kop-f" : ""}">${kopH}
         <div class="ba-title">${c.l2Title.map(esc).join("<br>")}</div>
         <table class="ba-meta">
           <tr><td>Pekerjaan</td><td>:</td><td>${esc(c.judul)}</td></tr>
@@ -2075,7 +2112,7 @@ function renderBAPreview(b, kind) {
         <p>${segsToHTML(c.l2Res)}</p>
         <p>${esc(c.l2Close)}</p>
         <div class="ba-city">${esc(cityLine)}</div>
-        ${sigTable(b.l2, false)}
+        ${sigTable(b.l2, false)}${kopF}
       </div>
     </div>`;
 }
@@ -2179,6 +2216,30 @@ function renderBA() {
     <div class="ba-sig-grid">${sigEditor(b.l2, "l2")}</div>
   </div>
   <div class="card">
+    <h2>Kop Surat (Header &amp; Footer)</h2>
+    <p class="sub">Opsional. Unggah gambar header (atas) dan/atau footer (bawah) kop surat untuk dicetak di Lembar 1 dan Lembar 2 Berita Acara PDF.</p>
+    <div class="kop-grid">
+      <div class="kop-box">
+        <div style="font-size:12px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em">Header Kop Surat</div>
+        <div class="kop-prev" id="kopHPrev"><span>Belum ada header</span></div>
+        <div class="row">
+          <button class="btn soft small" id="btnKopH">Upload header</button>
+          <button class="btn danger small" id="btnKopHDel" hidden>Hapus</button>
+          <input type="file" id="kopHIn" accept="image/*" hidden>
+        </div>
+      </div>
+      <div class="kop-box">
+        <div style="font-size:12px;font-weight:700;color:var(--ink-2);text-transform:uppercase;letter-spacing:.04em">Footer Kop Surat</div>
+        <div class="kop-prev" id="kopFPrev"><span>Belum ada footer</span></div>
+        <div class="row">
+          <button class="btn soft small" id="btnKopF">Upload footer</button>
+          <button class="btn danger small" id="btnKopFDel" hidden>Hapus</button>
+          <input type="file" id="kopFIn" accept="image/*" hidden>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="card">
     <div class="toolbar">
       <div><h2>Lampiran Foto Lapangan (Opsional)</h2><p class="sub" style="margin:0">Foto dicetak 2 × 2 per halaman A4 Portrait setelah Lembar 2, mengikuti format dokumen referensi.</p></div>
       <div class="row">
@@ -2198,7 +2259,31 @@ function renderBA() {
     <div id="baPreview">${renderBAPreview(b, kind)}</div>
   </div>`;
 
-  const refreshPrev = () => { $("#baPreview").innerHTML = renderBAPreview(b, kind); };
+  const loadKopPreviewImgs = () => {
+    const hId = S.kop?.header?.id, fId = S.kop?.footer?.id;
+    const hp = $("#kopHPrev"), hd = $("#btnKopHDel"), fp = $("#kopFPrev"), fd = $("#btnKopFDel");
+    if (hp) {
+      if (hId) {
+        hd.hidden = false;
+        getPhoto(hId).then(u => {
+          if (!u) return;
+          hp.innerHTML = `<img src="${u}" alt="Header kop">`;
+          $$(".ba-kop-h-img").forEach(im => { im.src = u; });
+        });
+      } else { hp.innerHTML = `<span>Belum ada header</span>`; hd.hidden = true; }
+    }
+    if (fp) {
+      if (fId) {
+        fd.hidden = false;
+        getPhoto(fId).then(u => {
+          if (!u) return;
+          fp.innerHTML = `<img src="${u}" alt="Footer kop">`;
+          $$(".ba-kop-f-img").forEach(im => { im.src = u; });
+        });
+      } else { fp.innerHTML = `<span>Belum ada footer</span>`; fd.hidden = true; }
+    }
+  };
+  const refreshPrev = () => { $("#baPreview").innerHTML = renderBAPreview(b, kind); loadKopPreviewImgs(); };
   $$("[data-bak]", el).forEach(btn => btn.onclick = () => { S.ui.baKind = btn.dataset.bak; save(); renderBA(); });
   ["judul", "nomor", "lokasi", "kota"].forEach(k => $("#ba_" + k).oninput = e => { b[k] = e.target.value; save(); refreshPrev(); });
   $("#ba_docLabel").onchange = e => { b.docLabel = e.target.value; save(); refreshPrev(); };
@@ -2239,6 +2324,31 @@ function renderBA() {
   };
   $("#btnBaPdf").onclick = () => pdfBA(kind);
 
+  const bindKop = (slot, btnId, inId, delId, label) => {
+    $(btnId).onclick = () => $(inId).click();
+    $(inId).onchange = async e => {
+      const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+      try {
+        const oldId = S.kop?.[slot]?.id;
+        const id = S.id + "_kop_" + slot + "_" + uid();
+        const url = await shrinkImg(f);
+        await putPhoto(id, url);
+        S.kop ||= { header: null, footer: null };
+        S.kop[slot] = { id, name: f.name || label };
+        if (oldId && !fotoIds(S).includes(oldId)) delPhoto(oldId);
+        save(); refreshPrev(); toast(`${label} kop surat disimpan`);
+      } catch (err) { toast(`Gagal menambah ${label}: ${err.message}`); }
+    };
+    $(delId).onclick = e => confirmBtn(e.target, "Hapus?", () => {
+      const oldId = S.kop?.[slot]?.id;
+      if (S.kop) S.kop[slot] = null;
+      if (oldId && !fotoIds(S).includes(oldId)) delPhoto(oldId);
+      save(); refreshPrev(); toast(`${label} kop surat dihapus`);
+    });
+  };
+  bindKop("header", "#btnKopH", "#kopHIn", "#btnKopHDel", "Header");
+  bindKop("footer", "#btnKopF", "#kopFIn", "#btnKopFDel", "Footer");
+  loadKopPreviewImgs();
   drawBAFotos(kind);
   $("#btnBaFoto").onclick = () => $("#baFotoIn").click();
   $("#baFotoIn").onchange = async e => {
@@ -2336,24 +2446,43 @@ function pdfRichPara(doc, segs, x, y, maxW, lh, fs = 11.5) {
 }
 function pdfBASignRow(doc, arr, y, cityLine, isL1) {
   const PW = doc.internal.pageSize.getWidth(), M = 22, cw = (PW - 2 * M) / 3;
-  // Baris label atas (sejajar bawah sebelum ruang ttd)
+  const c1 = cleanTxt(arr[1]?.perusahaan), c2 = cleanTxt(arr[2]?.perusahaan);
+  const mergeOwner = !!(c1 && c1.toLowerCase() === c2.toLowerCase()) || (!c1 && !c2);
   doc.setFontSize(10.5);
-  const topBlocks = arr.map((s, i) => {
-    const lines = [];
-    if (isL1 && i === 0) lines.push({ txt: cityLine, bold: false });
-    if (cleanTxt(s.prefix)) lines.push({ txt: cleanTxt(s.prefix), bold: false });
-    const comp = cleanTxt(s.perusahaan);
-    if (comp) doc.splitTextToSize(comp, cw - 6).forEach(l => lines.push({ txt: l, bold: true }));
-    return lines;
-  });
-  const maxTop = Math.max(1, ...topBlocks.map(b => b.length));
   const topLH = 4.6;
-  topBlocks.forEach((blk, i) => {
-    const cx = M + i * cw + cw / 2;
-    let ly = y + (maxTop - blk.length) * topLH;
-    blk.forEach(item => {
-      doc.setFont("times", item.bold ? "bold" : "normal");
-      doc.text(item.txt, cx, ly, { align: "center" });
+  const colBlocks = [];
+  // Kolom 0 (Kontraktor): beri 1 baris kosong (enter) antara tanggal dan Pelaksana
+  {
+    const lines = [];
+    if (isL1) { lines.push({ txt: cityLine, bold: false }); lines.push({ txt: "", bold: false }); }
+    if (cleanTxt(arr[0]?.prefix)) lines.push({ txt: cleanTxt(arr[0].prefix), bold: false });
+    const comp = cleanTxt(arr[0]?.perusahaan);
+    if (comp) doc.splitTextToSize(comp, cw - 6).forEach(l => lines.push({ txt: l, bold: true }));
+    colBlocks.push({ cx: M + cw / 2, lines });
+  }
+  if (mergeOwner) {
+    const lines = [];
+    if (cleanTxt(arr[1]?.prefix)) lines.push({ txt: cleanTxt(arr[1].prefix), bold: false });
+    const comp = c1 || c2;
+    if (comp) doc.splitTextToSize(comp, cw * 2 - 8).forEach(l => lines.push({ txt: l, bold: true }));
+    colBlocks.push({ cx: M + cw * 2, lines });
+  } else {
+    [1, 2].forEach(idx => {
+      const lines = [];
+      if (cleanTxt(arr[idx]?.prefix)) lines.push({ txt: cleanTxt(arr[idx].prefix), bold: false });
+      const comp = cleanTxt(arr[idx]?.perusahaan);
+      if (comp) doc.splitTextToSize(comp, cw - 6).forEach(l => lines.push({ txt: l, bold: true }));
+      colBlocks.push({ cx: M + idx * cw + cw / 2, lines });
+    });
+  }
+  const maxTop = Math.max(1, ...colBlocks.map(b => b.lines.length));
+  colBlocks.forEach(blk => {
+    let ly = y + (maxTop - blk.lines.length) * topLH;
+    blk.lines.forEach(item => {
+      if (item.txt) {
+        doc.setFont("times", item.bold ? "bold" : "normal");
+        doc.text(item.txt, blk.cx, ly, { align: "center" });
+      }
       ly += topLH;
     });
   });
@@ -2400,9 +2529,36 @@ async function pdfBA(kind) {
     return y;
   };
 
+  // Muat gambar kop surat header & footer jika tersedia
+  const kopHUrl = S.kop?.header?.id ? await getPhoto(S.kop.header.id).catch(() => null) : null;
+  const kopFUrl = S.kop?.footer?.id ? await getPhoto(S.kop.footer.id).catch(() => null) : null;
+  const drawKop = () => {
+    let topY = 26;
+    if (kopHUrl) {
+      try {
+        const p = doc.getImageProperties(kopHUrl);
+        const h = Math.min(34, PW * (p.height / p.width));
+        const w = h * (p.width / p.height);
+        const fmtImg = /^data:image\/png/i.test(kopHUrl) ? "PNG" : "JPEG";
+        doc.addImage(kopHUrl, fmtImg, (PW - w) / 2, 0, w, h);
+        topY = Math.max(26, h + 10);
+      } catch (e) {}
+    }
+    if (kopFUrl) {
+      try {
+        const p = doc.getImageProperties(kopFUrl);
+        const h = Math.min(24, PW * (p.height / p.width));
+        const w = h * (p.width / p.height);
+        const fmtImg = /^data:image\/png/i.test(kopFUrl) ? "PNG" : "JPEG";
+        doc.addImage(kopFUrl, fmtImg, (PW - w) / 2, PH - h, w, h);
+      } catch (e) {}
+    }
+    return topY;
+  };
+
   // ===== LEMBAR 1: BERITA ACARA LAPANGAN =====
   doc.setTextColor(17, 17, 17);
-  let y = 26;
+  let y = drawKop();
   doc.setFont("times", "bold"); doc.setFontSize(12.5);
   c.l1Title.forEach(line => { doc.text(line, PW / 2, y, { align: "center" }); y += 6.2; });
   y += 8;
@@ -2413,7 +2569,7 @@ async function pdfBA(kind) {
 
   // ===== LEMBAR 2: BERITA ACARA PENYERAHAN =====
   doc.addPage("a4", "p");
-  y = 26;
+  y = drawKop();
   doc.setFont("times", "bold"); doc.setFontSize(12.5);
   c.l2Title.forEach(line => { doc.text(line, PW / 2, y, { align: "center" }); y += 6.2; });
   y += 8;
@@ -2997,7 +3153,8 @@ function openCloudConfigModal() {
     if (!/^https:\/\/.+\.supabase\.co$/i.test(url)) return toast("Format URL harus https://xxxx.supabase.co");
     if (!key || /secret|service_role/i.test(key)) return toast("Masukkan publishable key / anon key (bukan secret key)");
     cloudMeta.overrideUrl = url; cloudMeta.overrideKey = key; saveCloudMeta();
-    bg.remove(); initCloud(); showHome(); toast("Supabase terhubung — silakan Masuk dengan Google");
+    bg.remove(); initCloud();
+initInstallPWA(); showHome(); toast("Supabase terhubung — silakan Masuk dengan Google");
   };
 }
 
@@ -3119,6 +3276,72 @@ function cardProject(p) {
 }
 function openProject(id) { S = DB.projects[id]; save(); setTab(S.ui.tab || "proyek"); window.scrollTo(0, 0); }
 $("#btnHome").onclick = () => showHome();
+
+/* ================= Install Web App (PWA) ================= */
+let deferredInstallPrompt = null;
+const isStandaloneApp = () =>
+  window.matchMedia?.("(display-mode: standalone)").matches ||
+  window.navigator.standalone === true;
+const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
+
+function updateInstallUI() {
+  const btn = $("#btnInstall");
+  if (!btn) return;
+  // Sembunyikan jika sudah dibuka sebagai aplikasi ter-install
+  if (isStandaloneApp()) { btn.hidden = true; return; }
+  // Tampilkan tombol jika browser mendukung beforeinstallprompt ATAU pada perangkat iOS/Safari/mobile
+  btn.hidden = false;
+}
+
+function openInstallGuide() {
+  const bg = document.createElement("div"); bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal sm">
+    <div class="toolbar"><h3>Install SatuProyek</h3><button class="btn small" data-x>Tutup</button></div>
+    <p class="hint" style="margin:0">Aplikasi bisa dibuka langsung dari layar utama atau desktop seperti aplikasi biasa dan tetap nyaman dipakai saat koneksi lambat.</p>
+    <div class="install-steps">
+      <div class="install-step"><b>Android (Chrome / Edge / Samsung Internet)</b><br>Ketuk ikon menu <b>⋮</b> (atau <b>☰</b>) di pojok browser, lalu pilih <b>Tambahkan ke layar utama</b> / <b>Install app</b>.</div>
+      <div class="install-step"><b>iPhone / iPad (Safari)</b><br>Ketuk ikon <b>Bagikan</b> (kotak dengan panah ke atas), gulir ke bawah, lalu pilih <b>Tambahkan ke Layar Utama</b> (<i>Add to Home Screen</i>).</div>
+      <div class="install-step"><b>PC / Laptop (Chrome / Edge)</b><br>Klik ikon <b>Install / komputer dengan panah bawah</b> di sisi kanan kolom alamat browser (atau menu <b>⋮ → Save and share / Apps → Install SatuProyek</b>).</div>
+    </div>
+    <div class="row" style="justify-content:flex-end;margin-top:4px"><button class="btn primary" data-x>Mengerti</button></div>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target === bg || e.target.dataset.x !== undefined) bg.remove(); };
+}
+
+function initInstallPWA() {
+  const btn = $("#btnInstall");
+  if (!btn) return;
+  updateInstallUI();
+
+  window.addEventListener("beforeinstallprompt", e => {
+    e.preventDefault();
+    deferredInstallPrompt = e;
+    updateInstallUI();
+  });
+
+  window.addEventListener("appinstalled", () => {
+    deferredInstallPrompt = null;
+    updateInstallUI();
+    toast("SatuProyek berhasil di-install!");
+  });
+
+  btn.onclick = async () => {
+    if (deferredInstallPrompt) {
+      try {
+        deferredInstallPrompt.prompt();
+        const { outcome } = await deferredInstallPrompt.userChoice;
+        if (outcome === "accepted") toast("Meng-install SatuProyek...");
+      } catch (e) {
+        openInstallGuide();
+      }
+      deferredInstallPrompt = null;
+      updateInstallUI();
+    } else {
+      openInstallGuide();
+    }
+  };
+}
 
 /* ================= Mulai ================= */
 loadDB();
