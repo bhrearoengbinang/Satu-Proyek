@@ -269,6 +269,27 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 .ba-paper .ba-ttd .jb{font-size:10pt;line-height:1.3;padding-top:1px}
 .ba-page-badge{font:600 11px var(--f-sans);color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;align-self:flex-start}
 
+
+/* Cloud Auth & Sync UI */
+.auth-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
+.auth-btn:hover{background:var(--surface-2);border-color:#c2d2de}
+.auth-btn.google{border-color:#d4dde4;box-shadow:0 1px 2px rgba(38,50,60,.05)}
+.auth-btn.google:hover{border-color:#adc2d2;background:#f9fbfd}
+.auth-btn .av{width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:700;overflow:hidden;flex:none}
+.auth-btn .av img{width:100%;height:100%;object-fit:cover;display:block}
+.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
+.sync-dot.synced{background:var(--good)}
+.sync-dot.syncing{background:var(--accent);animation:spPulse 1.1s ease-in-out infinite}
+.sync-dot.offline{background:#d49635}
+.sync-dot.error{background:var(--bad)}
+@keyframes spPulse{0%,100%{opacity:1}50%{opacity:.35}}
+.cloud-bar{background:linear-gradient(135deg,#f1f6fa 0%,#ffffff 100%);border:1px solid #d4e2ec;border-radius:var(--r-md);padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.cloud-bar b{color:var(--ink)}
+.cloud-bar.warn{background:var(--warn-soft);border-color:#ebd7b3}
+.cloud-acct{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm)}
+.cloud-acct .av-lg{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:16px;font-weight:700;overflow:hidden;flex:none}
+.cloud-acct .av-lg img{width:100%;height:100%;object-fit:cover;display:block}
+.code-box{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font:11.5px/1.45 var(--f-mono);overflow:auto;color:var(--ink)}
 @media (max-width:900px){
   .ba-sig-grid{grid-template-columns:1fr}
   .ba-paper{padding:24px 20px;font-size:10.5pt}
@@ -306,7 +327,7 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
       </div>
     </div>
     <div class="projname" id="projname"></div>
-    <div class="top-actions"><button id="btnHome">← Semua proyek</button></div>
+    <div class="top-actions"><span id="authSlot"></span><button id="btnHome" hidden>← Semua proyek</button></div>
   </div>
 </header>
 <nav class="tabs" id="tabsNav" aria-label="Modul proyek">
@@ -331,8 +352,19 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf@2.5.1/dist/jspdf.umd.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/jspdf-autotable@3.8.2/dist/jspdf.plugin.autotable.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2/dist/umd/supabase.min.js"></script>
 <script>
 "use strict";
+/* ================= Konfigurasi Cloud (Supabase) =================
+ * Isi url & key dari Supabase Dashboard → Settings → API Keys (atau dialog Connect).
+ * Hanya gunakan publishable key (sb_publishable_...) atau anon key — JANGAN secret / service_role key!
+ */
+const SUPABASE_CONFIG = {
+  url: "https://aekvzwhqcthdktwycfrm.supabase.co",
+  key: "sb_publishable_0t3E0l2XpWd0K7NsHhw4NQ_Nd53kQD1",
+  photoBucket: "project-photos"
+};
+
 /* ================= Utilitas ================= */
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
@@ -617,7 +649,14 @@ function loadDB() {
 }
 function persist() { try { localStorage.setItem(DBKEY, JSON.stringify(DB)); } catch (e) { toast("Penyimpanan browser gagal (penuh/diblokir). Buat backup dari halaman Semua proyek."); } }
 let saveT;
-function save() { if (!S) return; S.updated = Date.now(); DB.projects[S.id] = S; clearTimeout(saveT); saveT = setTimeout(persist, 250); }
+function save() {
+  if (!S) return;
+  S.updated = Date.now();
+  DB.projects[S.id] = S;
+  clearTimeout(saveT);
+  saveT = setTimeout(persist, 250);
+  if (typeof markProjectDirty === "function") markProjectDirty(S.id);
+}
 window.addEventListener("pagehide", persist);
 
 /* ================= Foto (IndexedDB: localStorage terlalu kecil untuk foto) ================= */
@@ -664,15 +703,14 @@ function itemPlanCum(id, w) { let c = 0; for (let k = 0; k <= w; k++) c += planC
 function updateProjHeader() {
   if (!S) { $("#projname").textContent = ""; return; }
   const P = S.project;
+  const dl = detectDocType(P.spk);
   $("#projname").textContent = P.judul
-    ? `${P.judul}${P.spk ? " · SPK " + P.spk : ""}`
-    : (P.spk ? `SPK ${P.spk}` : "Belum ada proyek");
+    ? `${cleanTxt(P.judul)}${P.spk ? " · " + dl + " " + P.spk : ""}`
+    : (P.spk ? `${dl} ${P.spk}` : "Belum ada proyek");
 }
 function setTab(t) {
-  S.ui.tab = t; save();
-  $$("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   if (!["proyek", "jadwal", "progress", "org", "ba"].includes(t)) t = "proyek";
-  S.ui.tab = t;
+  S.ui.tab = t; save();
   $$("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   ["home", "proyek", "jadwal", "progress", "org", "ba"].forEach(k => $("#tab-" + k).hidden = k !== t);
   $("#tabsNav").hidden = false; $("#btnHome").hidden = false;
@@ -700,7 +738,7 @@ function renderProyek() {
     <p class="sub">Jumlah minggu dihitung otomatis dari tanggal mulai dan selesai SPK. Ubah manual bila ada addendum waktu.</p>
     <div class="grid-form">
       <label class="f wide">Judul proyek / pekerjaan<input id="p_judul" value="${esc(P.judul)}"></label>
-      <label class="f">Nomor SPK<input id="p_spk" value="${esc(P.spk)}"></label>
+      <label class="f">Nomor SPK / PO<input id="p_spk" value="${esc(P.spk)}"></label>
       <label class="f">Nama kontraktor<input id="p_kontraktor" value="${esc(P.kontraktor)}"></label>
       <label class="f">Lokasi<input id="p_lokasi" value="${esc(P.lokasi)}"></label>
       <label class="f">Tanggal mulai<input type="date" id="p_mulai" value="${esc(P.mulai)}"></label>
@@ -1120,7 +1158,7 @@ function drawChart(host, upTo) {
     const L = rc.length - 1; s += `<text x="${x(L) + 8}" y="${y(rc[L]) + (rc[L] < pc[L] ? 14 : -6)}" font-size="11.5" font-weight="600" fill="#26323c">Realisasi ${fmt(rc[L])}%</text>`;
   }
   W.forEach(wk => s += `<rect class="hit" data-k="${wk.i + 1}" x="${x(wk.i + 0.5)}" y="${m.t}" width="${x(1) - x(0)}" height="${h - m.t - m.b}" fill="transparent"/>`);
-  s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${y(0)}" stroke="#5b6461" stroke-width="1" visibility="hidden"/></svg><div class="tip"></div>`;
+  s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${y(0)}" stroke="#5f6f7e" stroke-width="1" visibility="hidden"/></svg><div class="tip"></div>`;
   host.innerHTML = s;
   const svg = host.querySelector("svg"), tip = host.querySelector(".tip"), xh = svg.querySelector(".xh");
   svg.onpointermove = e => {
@@ -1183,7 +1221,7 @@ function renderProgress() {
   $("#fotoIn").onchange = async e => {
     const files = [...e.target.files]; e.target.value = ""; let ok = 0;
     for (const f of files) {
-      try { const id = S.id + "_" + uid(); await idb.put(id, await shrinkImg(f)); (S.foto[n] ||= []).push({ id, cap: "" }); ok++; }
+      try { const id = S.id + "_" + uid(); await putPhoto(id, await shrinkImg(f)); (S.foto[n] ||= []).push({ id, cap: "" }); ok++; }
       catch (err) { toast(`Gagal menambah ${f.name}: ${err.message}`); }
     }
     save(); drawFotos(n); if (ok) toast(`${ok} foto ditambahkan`);
@@ -1213,10 +1251,10 @@ function renderProgress() {
 function drawFotos(n) {
   const el = $("#fotos"), list = S.foto[n] || [];
   el.innerHTML = list.length ? list.map((f, i) => `<div class="foto" data-i="${i}"><img alt="Foto ${i + 1}"><div class="row"><input placeholder="Keterangan foto ${i + 1}" value="${esc(f.cap)}" aria-label="Keterangan foto ${i + 1}"><button class="btn small danger" title="Hapus foto">✕</button></div></div>`).join("") : `<div class="hint">Belum ada foto untuk minggu ini.</div>`;
-  list.forEach((f, i) => idb.get(f.id).then(u => { const im = el.querySelector(`[data-i="${i}"] img`); if (im && u) im.src = u; }));
+  list.forEach((f, i) => getPhoto(f.id).then(u => { const im = el.querySelector(`[data-i="${i}"] img`); if (im && u) im.src = u; }));
   el.oninput = e => { const fc = e.target.closest(".foto"); if (!fc) return; const i = +fc.dataset.i; list[i].cap = e.target.value; save(); };
   el.onclick = e => { const b = e.target.closest("button"); if (!b) return; const fc = b.closest(".foto"); if (!fc) return; const i = +fc.dataset.i;
-    confirmBtn(b, "Hapus?", () => { idb.del(list[i].id).catch(() => {}); list.splice(i, 1); save(); drawFotos(n); }); };
+    confirmBtn(b, "Hapus?", () => { const rm = list.splice(i, 1)[0]; if (!fotoIds(S).includes(rm.id)) delPhoto(rm.id); save(); drawFotos(n); }); };
 }
 function progTable(n) {
   let h = `<table class="prog" style="width:100%"><thead>
@@ -1509,7 +1547,7 @@ function pdfMaster() {
 // Dokumentasi: 3 x 2 foto per halaman A4 landscape, keterangan di bawah foto
 async function pdfFotos(doc, n) {
   const list = S.foto[n] || []; if (!list.length) return;
-  const urls = await Promise.all(list.map(f => idb.get(f.id).catch(() => null)));
+  const urls = await Promise.all(list.map(f => getPhoto(f.id).catch(() => null)));
   const W = weekList(), cols = 3, rows = 2, gap = 6;
   list.forEach((f, i) => {
     if (i % (cols * rows) === 0) { doc.addPage("a4", "l"); doc.y0 = pdfHead(doc, `Dokumentasi — Minggu ke-${n + 1}`, W[n]); }
@@ -2206,7 +2244,7 @@ function renderBA() {
   $("#baFotoIn").onchange = async e => {
     const files = [...e.target.files]; e.target.value = ""; let ok = 0;
     for (const f of files) {
-      try { const id = S.id + "_ba_" + uid(); await idb.put(id, await shrinkImg(f)); (S.baFoto[kind] ||= []).push({ id, cap: "" }); ok++; }
+      try { const id = S.id + "_ba_" + uid(); await putPhoto(id, await shrinkImg(f)); (S.baFoto[kind] ||= []).push({ id, cap: "" }); ok++; }
       catch (err) { toast(`Gagal menambah ${f.name}: ${err.message}`); }
     }
     save(); drawBAFotos(kind); if (ok) toast(`${ok} foto ditambahkan ke BA ${kind.toUpperCase()}`);
@@ -2222,7 +2260,7 @@ function renderBA() {
 function drawBAFotos(kind) {
   const el = $("#baFotos"), list = S.baFoto[kind] || [];
   el.innerHTML = list.length ? list.map((f, i) => `<div class="foto" data-i="${i}"><img alt="Foto BA ${i + 1}"><div class="row"><input placeholder="Keterangan foto ${i + 1}" value="${esc(f.cap)}"><button class="btn small danger" title="Hapus dari lampiran">✕</button></div></div>`).join("") : `<div class="hint">Belum ada foto lampiran untuk BA ${kind.toUpperCase()}.</div>`;
-  list.forEach((f, i) => idb.get(f.id).then(u => { const im = el.querySelector(`[data-i="${i}"] img`); if (im && u) im.src = u; }));
+  list.forEach((f, i) => getPhoto(f.id).then(u => { const im = el.querySelector(`[data-i="${i}"] img`); if (im && u) im.src = u; }));
   el.oninput = e => { const fc = e.target.closest(".foto"); if (!fc) return; list[+fc.dataset.i].cap = e.target.value; save(); };
   el.onclick = e => {
     const btn = e.target.closest("button"); if (!btn) return;
@@ -2230,7 +2268,7 @@ function drawBAFotos(kind) {
     confirmBtn(btn, "Hapus?", () => {
       const removed = list.splice(i, 1)[0];
       // hanya hapus dari IndexedDB jika tidak dipakai minggu progress maupun jenis BA lain
-      if (!fotoIds(S).includes(removed.id)) idb.del(removed.id).catch(() => {});
+      if (!fotoIds(S).includes(removed.id)) delPhoto(removed.id);
       save(); drawBAFotos(kind);
     });
   };
@@ -2393,7 +2431,7 @@ async function pdfBA(kind) {
   // ===== LAMPIRAN FOTO LAPANGAN (2 x 2 per A4 Portrait) =====
   const list = b.sertakanFoto ? (S.baFoto[kind] || []) : [];
   if (list.length) {
-    const urls = await Promise.all(list.map(f => idb.get(f.id).catch(() => null)));
+    const urls = await Promise.all(list.map(f => getPhoto(f.id).catch(() => null)));
     const cols = 2, rows = 2, gap = 7, fm = 16;
     list.forEach((f, i) => {
       if (i % 4 === 0) {
@@ -2423,6 +2461,558 @@ async function pdfBA(kind) {
   toast(`PDF Berita Acara ${kind.toUpperCase()} diunduh`);
 }
 
+/* ================= Cloud Sync & Login Google (Supabase) ================= */
+const CMETA_KEY = "satuproyek.cloudMeta.v1";
+const GOOGLE_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.83z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3c-1.07.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.28v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.21 7.21 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09C6.23 6.86 8.88 4.75 12 4.75z"/></svg>`;
+
+let cloudMeta = { syncedIds: [], deletedIds: [], pendingPhotoIds: [], overrideUrl: "", overrideKey: "", lastSync: 0 };
+function loadCloudMeta() {
+  try {
+    const r = localStorage.getItem(CMETA_KEY);
+    if (r) cloudMeta = Object.assign(cloudMeta, JSON.parse(r));
+  } catch (e) {}
+  cloudMeta.syncedIds = Array.isArray(cloudMeta.syncedIds) ? [...new Set(cloudMeta.syncedIds)] : [];
+  cloudMeta.deletedIds = Array.isArray(cloudMeta.deletedIds) ? [...new Set(cloudMeta.deletedIds)] : [];
+  cloudMeta.pendingPhotoIds = Array.isArray(cloudMeta.pendingPhotoIds) ? [...new Set(cloudMeta.pendingPhotoIds)] : [];
+}
+function saveCloudMeta() {
+  try { localStorage.setItem(CMETA_KEY, JSON.stringify(cloudMeta)); } catch (e) {}
+}
+loadCloudMeta();
+
+function getSupaConfig() {
+  const url = cleanTxt(SUPABASE_CONFIG.url || cloudMeta.overrideUrl).replace(/\/+$/, "");
+  const key = cleanTxt(SUPABASE_CONFIG.key || cloudMeta.overrideKey);
+  const bucket = cleanTxt(SUPABASE_CONFIG.photoBucket) || "project-photos";
+  return { url, key, bucket, configured: !!(url && key) };
+}
+
+let supa = null;
+let cloudUser = null;
+let syncState = "local"; // "local" | "signedout" | "synced" | "syncing" | "offline" | "error"
+let syncMsg = "";
+let cloudTimer = null;
+let lastPullAt = 0;
+let isPulling = false;
+const dirtyProjects = new Set();
+const photoDownloads = new Map();
+
+function syncLabel() {
+  if (!navigator.onLine && cloudUser) return { cls: "offline", text: "Offline" };
+  return {
+    local: { cls: "", text: "Lokal" },
+    signedout: { cls: "", text: "Belum login" },
+    synced: { cls: "synced", text: "Tersinkron" },
+    syncing: { cls: "syncing", text: "Menyimpan..." },
+    offline: { cls: "offline", text: "Offline" },
+    error: { cls: "error", text: "Gagal sinkron" }
+  }[syncState] || { cls: "", text: "Lokal" };
+}
+function setSyncState(st, msg = "") {
+  syncState = st; syncMsg = msg;
+  renderAuthHeader();
+}
+function userInitials(u) {
+  const nm = cleanTxt(u?.user_metadata?.full_name || u?.user_metadata?.name || u?.email || "U");
+  return nm.slice(0, 1).toUpperCase();
+}
+function userDisplayName(u) {
+  return cleanTxt(u?.user_metadata?.full_name || u?.user_metadata?.name || u?.email?.split("@")[0] || "Akun Google");
+}
+function renderAuthHeader() {
+  const slot = $("#authSlot"); if (!slot) return;
+  const cfg = getSupaConfig();
+  if (!cfg.configured) {
+    slot.innerHTML = `<button class="auth-btn" id="btnAuthCfg" title="Atur koneksi cloud Supabase & Login Google"><span class="sync-dot"></span>Hubungkan Cloud</button>`;
+    $("#btnAuthCfg").onclick = openCloudConfigModal;
+    return;
+  }
+  if (!cloudUser) {
+    slot.innerHTML = `<button class="auth-btn google" id="btnAuthLogin">${GOOGLE_SVG}<span>Masuk dengan Google</span></button>`;
+    $("#btnAuthLogin").onclick = signInWithGoogle;
+    return;
+  }
+  const st = syncLabel();
+  const av = cloudUser.user_metadata?.avatar_url || cloudUser.user_metadata?.picture || "";
+  const avHTML = av ? `<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">` : esc(userInitials(cloudUser));
+  slot.innerHTML = `<button class="auth-btn" id="btnAuthMenu" title="${esc(cloudUser.email || "")} · ${esc(syncMsg || st.text)}"><span class="av">${avHTML}</span><span class="sync-dot ${st.cls}"></span><span>${esc(st.text)}</span></button>`;
+  $("#btnAuthMenu").onclick = openAccountModal;
+}
+
+function initCloud() {
+  renderAuthHeader();
+  const cfg = getSupaConfig();
+  if (!cfg.configured) return;
+  if (!window.supabase || typeof window.supabase.createClient !== "function") {
+    setSyncState("offline", "SDK Supabase belum termuat (offline?)");
+    return;
+  }
+  try {
+    supa = window.supabase.createClient(cfg.url, cfg.key, {
+      auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
+    });
+  } catch (e) {
+    console.error(e);
+    setSyncState("error", "Konfigurasi URL/key Supabase tidak valid");
+    return;
+  }
+  setSyncState("signedout");
+  supa.auth.onAuthStateChange((event, session) => {
+    const prevId = cloudUser?.id || null;
+    cloudUser = session?.user || null;
+    if (cloudUser) {
+      // Bersihkan query ?code=... / hash token agar alamat rapi
+      if (/[?&]code=/.test(location.search) || /access_token=/.test(location.hash)) {
+        history.replaceState({}, document.title, location.pathname);
+      }
+      renderAuthHeader();
+      if (prevId !== cloudUser.id || event === "SIGNED_IN") {
+        // Muat ulang sync saat sesi aktif / login baru
+        setTimeout(() => {
+          pullCloudProjects(event === "INITIAL_SESSION");
+          if (event === "SIGNED_IN") toast(`Masuk sebagai ${cloudUser.email || userDisplayName(cloudUser)}`);
+        }, 0);
+      }
+    } else {
+      setSyncState("signedout");
+      if (!S) showHome();
+    }
+  });
+}
+
+async function signInWithGoogle() {
+  if (!supa) return openCloudConfigModal();
+  if (!navigator.onLine) return toast("Tidak ada koneksi internet untuk login Google.");
+  const redirectTo = window.location.origin + window.location.pathname;
+  const { error } = await supa.auth.signInWithOAuth({
+    provider: "google",
+    options: { redirectTo, queryParams: { prompt: "select_account" } }
+  });
+  if (error) { console.error(error); toast("Gagal membuka Login Google: " + error.message); }
+}
+
+async function signOutCloud(clearLocal = false) {
+  if (!supa) return;
+  clearTimeout(cloudTimer);
+  await supa.auth.signOut().catch(() => {});
+  cloudUser = null;
+  dirtyProjects.clear();
+  if (clearLocal) {
+    for (const p of Object.values(DB.projects)) {
+      for (const id of fotoIds(p)) idb.del(id).catch(() => {});
+    }
+    DB = { projects: {} };
+    cloudMeta.syncedIds = []; cloudMeta.deletedIds = []; cloudMeta.pendingPhotoIds = []; cloudMeta.lastSync = 0;
+    saveCloudMeta();
+    try { localStorage.removeItem(DBKEY); } catch (e) {}
+    loadDB();
+  }
+  setSyncState("signedout");
+  showHome();
+  toast(clearLocal ? "Keluar & cache lokal dibersihkan" : "Keluar (cache lokal tetap disimpan)");
+}
+
+function getLocalOnlyProjects() {
+  if (!cloudUser) return [];
+  const synced = new Set(cloudMeta.syncedIds);
+  return Object.values(DB.projects).filter(p => !synced.has(p.id) && !isBlank(p) && !p.sample);
+}
+
+function safePhotoPath(id) {
+  const clean = String(id).replace(/[^A-Za-z0-9_-]/g, "_");
+  return `${cloudUser.id}/${clean}.jpg`;
+}
+function dataUrlToBlob(dataUrl) {
+  const [head, b64] = String(dataUrl).split(",");
+  const mime = (head.match(/data:([^;]+)/) || [])[1] || "image/jpeg";
+  const bin = atob(b64), arr = new Uint8Array(bin.length);
+  for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
+}
+function blobToDataUrl(blob) {
+  return new Promise((res, rej) => {
+    const r = new FileReader();
+    r.onload = () => res(r.result);
+    r.onerror = () => rej(r.error);
+    r.readAsDataURL(blob);
+  });
+}
+
+async function uploadPhotoToCloud(id, dataUrl) {
+  if (!supa || !cloudUser || !navigator.onLine) {
+    if (cloudUser && !cloudMeta.pendingPhotoIds.includes(id)) {
+      cloudMeta.pendingPhotoIds.push(id); saveCloudMeta();
+    }
+    return false;
+  }
+  const { bucket } = getSupaConfig();
+  try {
+    const blob = dataUrlToBlob(dataUrl);
+    const { error } = await supa.storage.from(bucket).upload(safePhotoPath(id), blob, {
+      contentType: "image/jpeg", upsert: true
+    });
+    if (error) throw error;
+    cloudMeta.pendingPhotoIds = cloudMeta.pendingPhotoIds.filter(x => x !== id);
+    saveCloudMeta();
+    return true;
+  } catch (e) {
+    console.error("Upload foto gagal:", id, e);
+    if (!cloudMeta.pendingPhotoIds.includes(id)) {
+      cloudMeta.pendingPhotoIds.push(id); saveCloudMeta();
+    }
+    return false;
+  }
+}
+
+async function getPhoto(id) {
+  if (!id) return null;
+  const local = await idb.get(id).catch(() => null);
+  if (local) return local;
+  if (!supa || !cloudUser || !navigator.onLine) return null;
+  if (photoDownloads.has(id)) return photoDownloads.get(id);
+  const { bucket } = getSupaConfig();
+  const prom = (async () => {
+    try {
+      const { data, error } = await supa.storage.from(bucket).download(safePhotoPath(id));
+      if (error || !data) return null;
+      const url = await blobToDataUrl(data);
+      await idb.put(id, url).catch(() => {});
+      return url;
+    } catch (e) {
+      return null;
+    } finally {
+      photoDownloads.delete(id);
+    }
+  })();
+  photoDownloads.set(id, prom);
+  return prom;
+}
+
+async function putPhoto(id, dataUrl) {
+  await idb.put(id, dataUrl);
+  if (supa && cloudUser) {
+    if (navigator.onLine) {
+      uploadPhotoToCloud(id, dataUrl).then(ok => { if (!ok) setSyncState("error", "Sebagian foto gagal diunggah"); });
+    } else if (!cloudMeta.pendingPhotoIds.includes(id)) {
+      cloudMeta.pendingPhotoIds.push(id); saveCloudMeta();
+      setSyncState("offline", "Foto menunggu koneksi internet");
+    }
+  }
+}
+
+async function delPhoto(id) {
+  await idb.del(id).catch(() => {});
+  cloudMeta.pendingPhotoIds = cloudMeta.pendingPhotoIds.filter(x => x !== id);
+  saveCloudMeta();
+  if (supa && cloudUser && navigator.onLine) {
+    const { bucket } = getSupaConfig();
+    supa.storage.from(bucket).remove([safePhotoPath(id)]).catch(() => {});
+  }
+}
+
+async function flushPendingPhotos() {
+  if (!supa || !cloudUser || !navigator.onLine || !cloudMeta.pendingPhotoIds.length) return;
+  const todo = [...cloudMeta.pendingPhotoIds];
+  for (const id of todo) {
+    const dataUrl = await idb.get(id).catch(() => null);
+    if (!dataUrl) {
+      cloudMeta.pendingPhotoIds = cloudMeta.pendingPhotoIds.filter(x => x !== id);
+      saveCloudMeta();
+      continue;
+    }
+    await uploadPhotoToCloud(id, dataUrl);
+  }
+}
+
+function markProjectDirty(id) {
+  if (!id || !cloudUser) return;
+  dirtyProjects.add(id);
+  clearTimeout(cloudTimer);
+  cloudTimer = setTimeout(() => flushCloudSaves(), 1200);
+  setSyncState(navigator.onLine ? "syncing" : "offline", navigator.onLine ? "Menyimpan ke Cloud..." : "Tersimpan lokal (offline)");
+}
+
+async function pushCloudProject(p) {
+  if (!supa || !cloudUser || !p || isBlank(p)) return false;
+  if (!navigator.onLine) { dirtyProjects.add(p.id); setSyncState("offline"); return false; }
+  // Bila user mengedit contoh secara sengaja, tandai bukan sample agar tetap sinkron
+  const ts = Number(p.updated) || Date.now();
+  const payload = {
+    user_id: cloudUser.id,
+    id: p.id,
+    data: p,
+    updated_at: new Date(ts).toISOString()
+  };
+  const { error } = await supa.from("projects").upsert(payload, { onConflict: "user_id,id" });
+  if (error) throw error;
+  dirtyProjects.delete(p.id);
+  cloudMeta.deletedIds = cloudMeta.deletedIds.filter(x => x !== p.id);
+  if (!cloudMeta.syncedIds.includes(p.id)) cloudMeta.syncedIds.push(p.id);
+  cloudMeta.lastSync = Date.now();
+  saveCloudMeta();
+  return true;
+}
+
+async function flushCloudSaves() {
+  if (!supa || !cloudUser) return;
+  if (!navigator.onLine) { setSyncState("offline"); return; }
+  const ids = [...dirtyProjects];
+  if (!ids.length && !cloudMeta.pendingPhotoIds.length) {
+    if (syncState === "syncing") setSyncState("synced");
+    return;
+  }
+  setSyncState("syncing");
+  try {
+    for (const id of ids) {
+      const p = DB.projects[id];
+      if (!p || isBlank(p)) { dirtyProjects.delete(id); continue; }
+      await pushCloudProject(p);
+    }
+    await flushPendingPhotos();
+    setSyncState("synced");
+  } catch (e) {
+    console.error("Gagal simpan ke Supabase:", e);
+    setSyncState("error", e.message || "Gagal menyimpan ke Cloud");
+  }
+}
+
+async function deleteCloudProject(p) {
+  if (!p) return;
+  const pid = p.id;
+  dirtyProjects.delete(pid);
+  cloudMeta.syncedIds = cloudMeta.syncedIds.filter(x => x !== pid);
+  if (!supa || !cloudUser) {
+    saveCloudMeta(); return;
+  }
+  if (!navigator.onLine) {
+    if (!cloudMeta.deletedIds.includes(pid)) cloudMeta.deletedIds.push(pid);
+    saveCloudMeta();
+    return;
+  }
+  try {
+    const fids = fotoIds(p);
+    const { bucket } = getSupaConfig();
+    if (fids.length) {
+      supa.storage.from(bucket).remove(fids.map(safePhotoPath)).catch(() => {});
+    }
+    const { error } = await supa.from("projects").delete().eq("user_id", cloudUser.id).eq("id", pid);
+    if (error) throw error;
+    cloudMeta.deletedIds = cloudMeta.deletedIds.filter(x => x !== pid);
+    cloudMeta.lastSync = Date.now();
+    saveCloudMeta();
+    setSyncState("synced");
+  } catch (e) {
+    if (!cloudMeta.deletedIds.includes(pid)) cloudMeta.deletedIds.push(pid);
+    saveCloudMeta();
+    setSyncState("error", e.message || "Hapus di Cloud tertunda");
+  }
+}
+
+async function uploadLocalProjectsToCloud(targetList) {
+  if (!supa || !cloudUser) return toast("Login Google terlebih dahulu.");
+  if (!navigator.onLine) return toast("Perangkat sedang offline.");
+  const list = targetList || getLocalOnlyProjects();
+  if (!list.length) return toast("Semua proyek lokal sudah ada di Cloud.");
+  setSyncState("syncing", `Mengunggah ${list.length} proyek...`);
+  try {
+    for (const p of list) {
+      if (p.sample) p.sample = false;
+      await pushCloudProject(p);
+      for (const fid of fotoIds(p)) {
+        const u = await idb.get(fid).catch(() => null);
+        if (u) await uploadPhotoToCloud(fid, u);
+      }
+    }
+    persist();
+    setSyncState("synced");
+    if (!S) showHome();
+    toast(`${list.length} proyek & fotonya berhasil diunggah ke Cloud`);
+  } catch (e) {
+    console.error(e);
+    setSyncState("error", e.message);
+    toast("Gagal mengunggah ke Cloud: " + (e.message || e));
+  }
+}
+
+async function pullCloudProjects(silent = false) {
+  if (!supa || !cloudUser || isPulling) return;
+  if (!navigator.onLine) { setSyncState("offline"); return; }
+  isPulling = true;
+  lastPullAt = Date.now();
+  setSyncState("syncing", "Menyinkronkan...");
+  try {
+    // Kirim dulu penghapusan yang tertunda saat offline
+    if (cloudMeta.deletedIds.length) {
+      const delCopy = [...cloudMeta.deletedIds];
+      for (const did of delCopy) {
+        const { error } = await supa.from("projects").delete().eq("user_id", cloudUser.id).eq("id", did);
+        if (!error) cloudMeta.deletedIds = cloudMeta.deletedIds.filter(x => x !== did);
+      }
+      saveCloudMeta();
+    }
+    const { data: rows, error } = await supa.from("projects")
+      .select("id, data, updated_at")
+      .eq("user_id", cloudUser.id);
+    if (error) throw error;
+
+    const cloudMap = new Map();
+    let changed = false;
+    const activeId = S ? S.id : null;
+    let activeUpdated = false;
+
+    for (const row of (rows || [])) {
+      cloudMap.set(row.id, row);
+      if (cloudMeta.deletedIds.includes(row.id)) continue;
+      const cloudProj = normalize(row.data || {});
+      cloudProj.id = row.id;
+      const cloudTs = Number(cloudProj.updated) || Date.parse(row.updated_at) || 0;
+      cloudProj.updated = cloudTs;
+      const localProj = DB.projects[row.id];
+      if (!localProj) {
+        DB.projects[row.id] = cloudProj;
+        changed = true;
+      } else if (cloudTs > (Number(localProj.updated) || 0) && !dirtyProjects.has(row.id)) {
+        DB.projects[row.id] = cloudProj;
+        changed = true;
+        if (activeId === row.id) activeUpdated = true;
+      } else if ((Number(localProj.updated) || 0) > cloudTs || dirtyProjects.has(row.id)) {
+        dirtyProjects.add(row.id);
+      }
+    }
+
+    // Jika proyek pernah disinkron lalu dihapus di perangkat lain, bersihkan cache lokalnya
+    const prevSynced = new Set(cloudMeta.syncedIds);
+    for (const id of Object.keys(DB.projects)) {
+      if (!cloudMap.has(id) && prevSynced.has(id) && !dirtyProjects.has(id)) {
+        const rm = DB.projects[id];
+        fotoIds(rm).forEach(fid => idb.del(fid).catch(() => {}));
+        delete DB.projects[id];
+        changed = true;
+        if (activeId === id) { S = null; activeUpdated = false; }
+      }
+    }
+
+    cloudMeta.syncedIds = [...cloudMap.keys()];
+    cloudMeta.lastSync = Date.now();
+    saveCloudMeta();
+
+    // Hapus contoh default jika di cloud sudah ada proyek nyata
+    const realCloudCount = (rows || []).filter(r => !r.data?.sample).length;
+    if (realCloudCount > 0) {
+      for (const [id, p] of Object.entries(DB.projects)) {
+        if (p.sample && !cloudMap.has(id) && !dirtyProjects.has(id)) {
+          delete DB.projects[id]; changed = true;
+        }
+      }
+    }
+
+    if (changed) persist();
+    await flushCloudSaves();
+    await flushPendingPhotos();
+    setSyncState("synced");
+
+    if (!S) showHome();
+    else if (activeUpdated) {
+      // Hanya render ulang jika pengguna tidak sedang fokus mengetik di input
+      const ae = document.activeElement;
+      if (!ae || !["INPUT", "TEXTAREA", "SELECT"].includes(ae.tagName)) {
+        S = DB.projects[S.id]; render();
+      }
+    }
+    if (!silent) toast("Data tersinkron dengan Cloud");
+  } catch (e) {
+    console.error("Pull Supabase gagal:", e);
+    setSyncState("error", e.message || "Gagal mengambil data Cloud");
+    if (!silent) toast("Gagal sinkron: " + (e.message || e));
+  } finally {
+    isPulling = false;
+  }
+}
+
+function openAccountModal() {
+  const st = syncLabel();
+  const localOnly = getLocalOnlyProjects();
+  const av = cloudUser?.user_metadata?.avatar_url || cloudUser?.user_metadata?.picture || "";
+  const avHTML = av ? `<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">` : esc(userInitials(cloudUser));
+  const lastTxt = cloudMeta.lastSync ? new Date(cloudMeta.lastSync).toLocaleString("id-ID") : "Belum pernah";
+  const bg = document.createElement("div"); bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal sm">
+    <div class="toolbar"><h3>Akun &amp; Sinkronisasi Cloud</h3><button class="btn small" data-x>Tutup</button></div>
+    <div class="cloud-acct">
+      <div class="av-lg">${avHTML}</div>
+      <div style="min-width:0;flex:1">
+        <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis">${esc(userDisplayName(cloudUser))}</div>
+        <div class="hint" style="overflow:hidden;text-overflow:ellipsis">${esc(cloudUser?.email || "")}</div>
+        <div style="margin-top:4px"><span class="pill ${st.cls === "synced" ? "good" : st.cls === "error" ? "bad" : st.cls === "offline" ? "warn" : "info"}">${esc(st.text)}</span></div>
+      </div>
+    </div>
+    <div class="hint">Terakhir sinkron: <b>${esc(lastTxt)}</b><br>Proyek di Cloud: <b>${cloudMeta.syncedIds.length}</b> · Menunggu unggah foto: <b>${cloudMeta.pendingPhotoIds.length}</b>${syncMsg && syncState === "error" ? `<br><span style="color:var(--bad)">Detail: ${esc(syncMsg)}</span>` : ""}</div>
+    <div class="row">
+      <button class="btn primary" id="mSyncNow">Sinkronkan sekarang</button>
+      ${localOnly.length ? `<button class="btn soft" id="mUploadLocal">Unggah ${localOnly.length} proyek lokal</button>` : ""}
+    </div>
+    <hr style="border:0;border-top:1px solid var(--line);margin:4px 0">
+    <div class="row" style="justify-content:space-between">
+      <button class="btn" id="mLogoutKeep">Keluar (simpan cache)</button>
+      <button class="btn danger" id="mLogoutClear">Keluar &amp; hapus cache</button>
+    </div>
+    <div class="hint">Di PC kantor / perangkat bersama, pilih <b>Keluar &amp; hapus cache</b> supaya data proyek tidak tertinggal di browser tersebut.</div>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target === bg || e.target.dataset.x !== undefined) bg.remove(); };
+  $("#mSyncNow", bg).onclick = async () => { bg.remove(); await pullCloudProjects(false); };
+  if ($("#mUploadLocal", bg)) $("#mUploadLocal", bg).onclick = async () => { bg.remove(); await uploadLocalProjectsToCloud(localOnly); };
+  $("#mLogoutKeep", bg).onclick = () => { bg.remove(); signOutCloud(false); };
+  $("#mLogoutClear", bg).onclick = e => confirmBtn(e.target, "Yakin hapus cache lokal?", () => { bg.remove(); signOutCloud(true); });
+}
+
+function openCloudConfigModal() {
+  const cfg = getSupaConfig();
+  const bg = document.createElement("div"); bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal sm">
+    <div class="toolbar"><h3>Hubungkan Supabase Cloud &amp; Google Login</h3><button class="btn small" data-x>Tutup</button></div>
+    <p class="hint" style="margin:0">Isi <b>Project URL</b> dan <b>Publishable / Anon Key</b> dari Supabase Dashboard → <b>Settings → API Keys</b> untuk mencoba di perangkat ini. Agar otomatis aktif di PC kantor, HP, dan PC rumah, masukkan nilai yang sama ke <code>SUPABASE_CONFIG</code> di bagian atas script <code>index.html</code> lalu push ke GitHub.</p>
+    <div class="grid-form">
+      <label class="f wide">Supabase Project URL<input id="c_url" value="${esc(cfg.url)}" placeholder="https://xxxxxxxxxxxx.supabase.co"></label>
+      <label class="f wide">Publishable Key (atau legacy anon key)<input id="c_key" value="${esc(cfg.key)}" placeholder="sb_publishable_..."></label>
+    </div>
+    <div class="hint" style="color:var(--warn)">Jangan pernah memasukkan <b>secret key</b> (<code>sb_secret_...</code>) atau <b>service_role key</b> ke browser.</div>
+    <div class="row" style="justify-content:space-between;margin-top:4px">
+      ${cloudMeta.overrideUrl ? `<button class="btn danger small" id="c_reset">Hapus uji lokal</button>` : `<span></span>`}
+      <div class="row">
+        <button class="btn" data-x>Batal</button>
+        <button class="btn primary" id="c_save">Simpan &amp; Hubungkan</button>
+      </div>
+    </div>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target === bg || e.target.dataset.x !== undefined) bg.remove(); };
+  if ($("#c_reset", bg)) $("#c_reset", bg).onclick = () => {
+    cloudMeta.overrideUrl = ""; cloudMeta.overrideKey = ""; saveCloudMeta();
+    supa = null; cloudUser = null; bg.remove(); setSyncState("local"); showHome(); toast("Koneksi uji dihapus");
+  };
+  $("#c_save", bg).onclick = () => {
+    const url = cleanTxt($("#c_url", bg).value).replace(/\/+$/, "");
+    const key = cleanTxt($("#c_key", bg).value);
+    if (!/^https:\/\/.+\.supabase\.co$/i.test(url)) return toast("Format URL harus https://xxxx.supabase.co");
+    if (!key || /secret|service_role/i.test(key)) return toast("Masukkan publishable key / anon key (bukan secret key)");
+    cloudMeta.overrideUrl = url; cloudMeta.overrideKey = key; saveCloudMeta();
+    bg.remove(); initCloud(); showHome(); toast("Supabase terhubung — silakan Masuk dengan Google");
+  };
+}
+
+window.addEventListener("online", () => {
+  if (cloudUser) { flushCloudSaves(); pullCloudProjects(true); }
+});
+window.addEventListener("offline", () => {
+  if (cloudUser) setSyncState("offline");
+});
+window.addEventListener("visibilitychange", () => {
+  if (!cloudUser) return;
+  if (document.visibilityState === "hidden") flushCloudSaves();
+  else if (Date.now() - lastPullAt > 20000) pullCloudProjects(true);
+});
+
 /* ================= Halaman utama: daftar proyek ================= */
 const isBlank = p => !p.items.length && !p.org?.length && !p.project.judul && !p.project.spk && !p.project.kontraktor;
 function showHome(filterTxt = "") {
@@ -2439,6 +3029,20 @@ function showHome(filterTxt = "") {
   const totalActive = allList.filter(p => Object.keys(p.progress || {}).length > 0).length;
 
   $("#tab-home").innerHTML = `
+  ${(() => {
+    const cfg = getSupaConfig();
+    if (!cfg.configured) {
+      return `<div class="cloud-bar"><div><b>Mode Penyimpanan Lokal</b><br><span class="hint">Data hanya tersimpan di browser ini. Hubungkan Supabase + Login Google agar sinkron otomatis di PC kantor, HP, dan PC rumah.</span></div><button class="btn soft small" id="btnHomeCloudCfg">Hubungkan Cloud</button></div>`;
+    }
+    if (!cloudUser) {
+      return `<div class="cloud-bar"><div><b>Masuk untuk Sinkronisasi Cloud</b><br><span class="hint">Login dengan akun Google Anda agar semua proyek, progres, dan foto tersimpan aman dan terbuka di perangkat mana saja.</span></div><button class="auth-btn google" id="btnHomeGoogle">${GOOGLE_SVG}<span>Masuk dengan Google</span></button></div>`;
+    }
+    const lo = getLocalOnlyProjects();
+    if (lo.length) {
+      return `<div class="cloud-bar warn"><div><b>Ada ${lo.length} proyek lokal yang belum diunggah ke Cloud</b><br><span class="hint">Klik tombol di samping untuk menyimpan proyek lama beserta fotonya ke akun ${esc(cloudUser.email || "")}.</span></div><button class="btn primary small" id="btnHomeUploadLocal">Unggah ke Cloud</button></div>`;
+    }
+    return "";
+  })()}
   <div class="home-hero">
     <div>
       <h1>Selamat datang di SatuProyek</h1>
@@ -2463,6 +3067,9 @@ function showHome(filterTxt = "") {
     <p class="sub">Data tersimpan otomatis di browser perangkat ini (termasuk kompatibel dengan file backup Kurva S versi sebelumnya). Buat backup berkala untuk keamanan atau pindah perangkat.</p>
     <div class="row"><button class="btn soft" id="btnBackup">Download backup semua proyek</button><button class="btn" id="btnRestore">Pulihkan dari file backup</button><input type="file" id="fileRestore" accept=".json,application/json" hidden></div>
   </div>`;
+  if ($("#btnHomeCloudCfg")) $("#btnHomeCloudCfg").onclick = openCloudConfigModal;
+  if ($("#btnHomeGoogle")) $("#btnHomeGoogle").onclick = signInWithGoogle;
+  if ($("#btnHomeUploadLocal")) $("#btnHomeUploadLocal").onclick = () => uploadLocalProjectsToCloud();
   $("#btnNew").onclick = () => { const s = normalize(blankState()); DB.projects[s.id] = s; openProject(s.id); };
   if ($("#homeSearch")) $("#homeSearch").oninput = e => {
     const val = e.target.value, pos = e.target.selectionStart;
@@ -2470,9 +3077,9 @@ function showHome(filterTxt = "") {
     const si = $("#homeSearch"); if (si) { si.focus(); si.setSelectionRange(pos, pos); }
   };
   $$("[data-open]").forEach(b => b.onclick = () => openProject(b.dataset.open));
-  $$("[data-del]").forEach(b => b.onclick = () => confirmBtn(b, "Yakin hapus? Klik lagi", () => { fotoIds(DB.projects[b.dataset.del]).forEach(id => idb.del(id).catch(() => {})); delete DB.projects[b.dataset.del]; persist(); showHome(filterTxt); toast("Proyek dihapus"); }));
+  $$("[data-del]").forEach(b => b.onclick = () => confirmBtn(b, "Yakin hapus? Klik lagi", () => { const target = DB.projects[b.dataset.del]; if (!target) return; fotoIds(target).forEach(id => idb.del(id).catch(() => {})); delete DB.projects[target.id]; persist(); deleteCloudProject(target); showHome(filterTxt); toast("Proyek dihapus"); }));
   $("#btnBackup").onclick = async () => {
-    const foto = {}; for (const p of Object.values(DB.projects)) for (const id of fotoIds(p)) foto[id] = await idb.get(id).catch(() => null);
+    const foto = {}; for (const p of Object.values(DB.projects)) for (const id of fotoIds(p)) foto[id] = await getPhoto(id).catch(() => null);
     download(`Backup SatuProyek ${iso(new Date())}.json`, new Blob([JSON.stringify({ ...DB, foto })], { type: "application/json" }));
   };
   $("#btnRestore").onclick = () => $("#fileRestore").click();
@@ -2481,10 +3088,15 @@ function showHome(filterTxt = "") {
     try {
       const d = JSON.parse(await f.text());
       if (!d || typeof d !== "object") throw new Error("format tidak valid");
-      const ps = d.projects ? Object.values(d.projects).filter(Boolean) : [d];
-      ps.forEach(p => { p = normalize(p); DB.projects[p.id] = p; }); persist();
+      const ps = (d.projects ? Object.values(d.projects).filter(Boolean) : [d]).map(p => normalize(p));
+      ps.forEach(p => { DB.projects[p.id] = p; }); persist();
       for (const [id, u] of Object.entries(d.foto || {})) if (u) await idb.put(id, u);
-      showHome(); toast(`${ps.length} proyek dipulihkan`);
+      if (cloudUser && navigator.onLine) {
+        showHome(); toast(`${ps.length} proyek dipulihkan — mengunggah ke Cloud...`);
+        await uploadLocalProjectsToCloud(ps);
+      } else {
+        showHome(); toast(`${ps.length} proyek dipulihkan`);
+      }
     } catch (err) { toast("File bukan backup SatuProyek / Kurva S"); }
   };
 }
@@ -2497,7 +3109,7 @@ function cardProject(p) {
   const nOrg = (p.org || []).length;
   return `<div class="pcard">
     <h3>${esc(cleanTxt(P.judul) || "(tanpa judul)")}</h3>
-    <div class="meta">${esc(P.kontraktor || "—")}${P.spk ? " · " + esc(P.spk) : ""}<br>${p.items.filter(i => i.type === "item").length} item · ${N} minggu${nOrg ? ` · ${nOrg} org` : ""}${p.locked ? " · terkunci" : ""}</div>
+    <div class="meta">${esc(P.kontraktor || "—")}${P.spk ? " · " + esc(P.spk) : ""}<br>${p.items.filter(i => i.type === "item").length} item · ${N} minggu${nOrg ? ` · ${nOrg} org` : ""}${p.locked ? " · terkunci" : ""}${cloudUser ? (cloudMeta.syncedIds.includes(p.id) ? ` · <span style="color:var(--good)">Cloud</span>` : ` · <span style="color:var(--warn)">Lokal</span>`) : ""}</div>
     <div class="stat"><span>${last >= 0 ? `Minggu ${roman(last + 1)}` : "Belum ada progress"}</span><span>${last >= 0 ? `${fmt(real)}% / renc. ${fmt(plan)}%` : ""}</span></div>
     <div class="bar" title="Rencana (biru lembut) vs realisasi (terracotta)"><i style="width:${Math.min(100, plan)}%;background:var(--plan-soft)"></i><i style="width:${Math.min(100, real)}%;background:var(--real);height:4px;top:2px"></i></div>
     <div class="row" style="justify-content:space-between;margin-top:2px">
@@ -2511,6 +3123,7 @@ $("#btnHome").onclick = () => showHome();
 /* ================= Mulai ================= */
 loadDB();
 showHome();
+initCloud();
 // PWA: bisa di-install & jalan offline; minta browser tidak menghapus data proyek saat memori HP penuh
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 navigator.storage?.persist?.();

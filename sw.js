@@ -1,5 +1,6 @@
-// Network-first: online selalu ambil versi terbaru, offline pakai salinan terakhir (termasuk library CDN).
-const CACHE = "satuproyek-v1";
+// Network-first: online selalu ambil versi terbaru, offline pakai salinan terakhir.
+// Request ke Supabase (auth/database/storage) dan callback OAuth selalu langsung ke jaringan.
+const CACHE = "satuproyek-v4";
 const ASSETS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
@@ -16,18 +17,21 @@ self.addEventListener("activate", e => {
 });
 
 self.addEventListener("fetch", e => {
-  if (e.request.method !== "GET" || !e.request.url.startsWith("http")) return;
+  const req = e.request;
+  if (req.method !== "GET" || !req.url.startsWith("http")) return;
+  const u = new URL(req.url);
+  if (u.hostname.endsWith(".supabase.co") || u.searchParams.has("code")) return;
   e.respondWith(
-    fetch(e.request)
+    fetch(req)
       .then(r => {
         if (r && (r.ok || r.type === "opaque")) {
           const copy = r.clone();
-          caches.open(CACHE).then(c => c.put(e.request, copy));
+          caches.open(CACHE).then(c => c.put(req, copy));
         }
         return r;
       })
-      .catch(() => caches.match(e.request).then(r =>
-        r || (e.request.mode === "navigate" ? caches.match("index.html").then(x => x || caches.match("./")) : Response.error())
+      .catch(() => caches.match(req).then(r =>
+        r || (req.mode === "navigate" ? caches.match("index.html").then(x => x || caches.match("./")) : Response.error())
       ))
   );
 });
