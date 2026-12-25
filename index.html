@@ -5,43 +5,54 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SatuProyek — Administrasi Proyek</title>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#3d6e8f">
+<meta name="theme-color" content="#18181B">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap">
 <style>
-/* SatuProyek — Palet lembut & profesional (coastal slate-blue, sage, terracotta lembut) */
+/* SatuProyek — Tema C: Graphite & Steel (Charcoal #18181B, Steel Blue #3B82F6, Soft Coral #F47230) */
 :root{
-  --bg:#f4f6f8;
-  --surface:#ffffff;
-  --surface-2:#f8fafb;
-  --ink:#26323c;
-  --ink-2:#5f6f7e;
-  --ink-3:#8a98a5;
-  --line:#e1e7ec;
-  --line-2:#edf1f4;
-  --accent:#3d6e8f;
-  --accent-hover:#315a76;
-  --accent-soft:#ebf2f6;
-  --plan:#4a85b5;
-  --plan-soft:#e3eff8;
-  --real:#dc8258;
-  --real-soft:#faece5;
-  --good:#2f7d57;
-  --good-soft:#e6f3ec;
-  --bad:#b84a48;
-  --bad-soft:#f9eaea;
-  --warn:#9e6d20;
-  --warn-soft:#fbf2e2;
-  --holiday:#eef2f5;
+  --bg:#F4F4F5;
+  --surface:#FFFFFF;
+  --surface-2:#FAFAFA;
+  --ink:#18181B;
+  --ink-2:#52525B;
+  --ink-3:#71717A;
+  --line:#E4E4E7;
+  --line-2:#F4F4F5;
+
+  --sb:#18181B;
+  --sb-2:#27272A;
+  --sb-ink:#F4F4F5;
+  --sb-muted:#A1A1AA;
+  --sb-line:#27272A;
+  --sb-active:rgba(59,130,246,.16);
+  --sb-active-ink:#93C5FD;
+
+  --accent:#3B82F6;
+  --accent-hover:#2563EB;
+  --accent-soft:#EFF6FF;
+  --plan:#3B82F6;
+  --plan-soft:#DBEAFE;
+  --real:#F47230;
+  --real-soft:#FFF1EB;
+  --good:#16A34A;
+  --good-soft:#DCFCE7;
+  --bad:#DC2626;
+  --bad-soft:#FEE2E2;
+  --warn:#D97706;
+  --warn-soft:#FEF3C7;
+  --holiday:#F4F4F5;
+
   --no-w:56px;
+  --sb-w:256px;
   --r-lg:16px;
   --r-md:12px;
   --r-sm:8px;
   --r-xs:6px;
-  --sh-sm:0 1px 2px rgba(38,50,60,.04),0 2px 8px rgba(38,50,60,.03);
-  --sh-md:0 8px 28px rgba(38,50,60,.08);
+  --sh-sm:0 1px 2px rgba(24,24,27,.04),0 2px 8px rgba(24,24,27,.03);
+  --sh-md:0 10px 30px rgba(24,24,27,.09);
   --f-sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
   --f-serif:"Times New Roman",Times,Georgia,serif;
@@ -51,70 +62,133 @@
 [hidden]{display:none!important}
 html,body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.55 var(--f-sans);-webkit-font-smoothing:antialiased}
 button,input,select,textarea{font:inherit;color:inherit}
-.wrap{padding-left:max(18px,env(safe-area-inset-left,0px));padding-right:max(18px,env(safe-area-inset-right,0px));max-width:1480px;margin:0 auto}
 
-/* Header lembut */
-header.top{background:var(--surface);border-bottom:1px solid var(--line);color:var(--ink)}
-header.top .wrap{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;padding-block:13px}
-.brand{font-weight:700;letter-spacing:-.015em;font-size:16.5px;display:flex;gap:11px;align-items:center;color:var(--ink)}
-.brand-mark{width:34px;height:34px;border-radius:10px;background:linear-gradient(135deg,#578cad,#2f5873);display:grid;place-items:center;box-shadow:0 3px 10px rgba(61,110,143,.22);flex:none}
-.brand-text{display:flex;flex-direction:column;line-height:1.15}
-.brand-text small{font-size:11px;font-weight:500;color:var(--ink-3);letter-spacing:.01em}
-.projname{color:var(--ink-2);font-size:12.5px;font-weight:500;flex:1;min-width:180px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:var(--surface-2);border:1px solid var(--line-2);padding:6px 12px;border-radius:999px}
-.projname:empty{display:none}
-.top-actions{display:flex;gap:8px;flex-wrap:wrap;margin-left:auto}
-.top-actions button{background:var(--surface-2);border:1px solid var(--line);color:var(--ink);border-radius:999px;padding:6px 14px;cursor:pointer;font-size:12.5px;font-weight:600;transition:background .15s,border-color .15s}
-.top-actions button:hover{background:var(--accent-soft);border-color:#c6d7e3;color:var(--accent)}
+/* ================= SPLIT-SCREEN LOGIN GATE (Khusus Google Login) ================= */
+.login-gate{min-height:100vh;display:grid;grid-template-columns:1.12fr .88fr;background:var(--surface)}
+.lg-left{background:var(--sb);color:#fff;padding:48px 56px;display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
+.lg-left::before{content:'';position:absolute;inset:0;background:
+  radial-gradient(circle at 18% 20%, rgba(59,130,246,.22), transparent 46%),
+  radial-gradient(circle at 86% 78%, rgba(244,114,48,.16), transparent 44%);
+  pointer-events:none}
+.lg-brand{display:flex;align-items:center;gap:12px;position:relative;z-index:1}
+.lg-brand-mark{width:38px;height:38px;border-radius:10px;background:linear-gradient(135deg,#3B82F6,#1D4ED8);display:grid;place-items:center;box-shadow:0 6px 18px rgba(59,130,246,.32);flex:none}
+.lg-brand-name{font-size:18px;font-weight:700;letter-spacing:-.02em;color:#fff;line-height:1.15}
+.lg-brand-name small{display:block;font-size:11.5px;font-weight:500;color:#A1A1AA}
+.lg-hero{position:relative;z-index:1;max-width:520px;margin:28px 0}
+.lg-pill{display:inline-flex;align-items:center;gap:7px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.12);color:#D4D4D8;font-size:12px;font-weight:600;margin-bottom:18px}
+.lg-pill i{width:7px;height:7px;border-radius:50%;background:var(--real);display:inline-block}
+.lg-hero h1{margin:0 0 14px;font-size:34px;line-height:1.18;font-weight:700;letter-spacing:-.03em;color:#FFFFFF}
+.lg-hero p{margin:0 0 24px;color:#A1A1AA;font-size:14.5px;line-height:1.6}
+.lg-features{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:24px}
+.lg-feat{display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:10px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.08);font-size:12.5px;color:#E4E4E7;font-weight:500}
+.lg-feat svg{flex:none;color:#60A5FA}
+.lg-mini-chart{background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.09);border-radius:14px;padding:16px 18px}
+.lg-mini-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:12px;color:#A1A1AA}
+.lg-mini-head b{color:#F4F4F5;font-size:12.5px}
+.lg-foot{position:relative;z-index:1;font-size:12px;color:#71717A}
 
-/* Navigasi pill */
-nav.tabs{background:rgba(255,255,255,.9);backdrop-filter:blur(10px);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
-nav.tabs .wrap{display:flex;gap:6px;overflow-x:auto;padding-block:8px;scrollbar-width:thin}
-nav.tabs button{border:1px solid transparent;background:transparent;padding:8px 13px;border-radius:999px;cursor:pointer;color:var(--ink-2);font-weight:500;font-size:13px;white-space:nowrap;display:inline-flex;align-items:center;gap:7px;transition:all .15s}
-nav.tabs button:hover{background:var(--surface-2);color:var(--ink)}
-nav.tabs button .n{display:inline-grid;place-items:center;width:20px;height:20px;border-radius:50%;background:var(--line-2);font-size:11px;font-weight:700;color:var(--ink-2)}
-nav.tabs button[aria-selected=true]{background:var(--accent-soft);border-color:#cddde8;color:var(--accent);font-weight:600}
-nav.tabs button[aria-selected=true] .n{background:var(--accent);color:#fff}
+.lg-right{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:48px 36px;background:var(--surface)}
+.lg-card{width:100%;max-width:390px;display:flex;flex-direction:column;gap:20px}
+.lg-card h2{margin:0;font-size:24px;font-weight:700;letter-spacing:-.025em;color:var(--ink)}
+.lg-card .lg-sub{margin:6px 0 0;font-size:13.5px;color:var(--ink-2);line-height:1.55}
+.lg-google-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:10px;padding:12px 18px;border-radius:10px;border:1px solid var(--line);background:#FFFFFF;color:var(--ink);font-size:14px;font-weight:600;cursor:pointer;box-shadow:0 1px 3px rgba(24,24,27,.06);transition:all .15s}
+.lg-google-btn:hover{border-color:#A1A1AA;background:#FAFAFA;transform:translateY(-1px);box-shadow:0 4px 12px rgba(24,24,27,.08)}
+.lg-google-btn:active{transform:translateY(0)}
+.lg-note{padding:12px 14px;border-radius:10px;background:var(--surface-2);border:1px solid var(--line);font-size:12px;color:var(--ink-2);line-height:1.5;display:flex;gap:10px;align-items:flex-start}
+.lg-note svg{flex:none;color:var(--accent);margin-top:2px}
+.lg-err{padding:10px 13px;border-radius:8px;background:var(--bad-soft);border:1px solid #FECACA;color:var(--bad);font-size:12.5px}
+.lg-install-row{display:flex;justify-content:center}
 
-main{padding-block:22px 68px}
+/* ================= APP SHELL (LEFT SIDEBAR + TOPBAR + MAIN) ================= */
+.app-shell{display:flex;min-height:100vh;width:100%}
+.sb-backdrop{position:fixed;inset:0;background:rgba(24,24,27,.52);backdrop-filter:blur(2px);z-index:35;display:none}
+.sb-backdrop.show{display:block}
+
+aside.sidebar{width:var(--sb-w);flex:none;background:var(--sb);color:var(--sb-ink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40;border-right:1px solid var(--sb-line);transition:transform .2s ease}
+.sb-brand{display:flex;align-items:center;gap:11px;padding:18px 16px 14px;border-bottom:1px solid var(--sb-line)}
+.sb-brand-mark{width:32px;height:32px;border-radius:9px;background:linear-gradient(135deg,#3B82F6,#1D4ED8);display:grid;place-items:center;flex:none;box-shadow:0 4px 12px rgba(59,130,246,.32)}
+.sb-brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1}
+.sb-brand-txt b{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.015em}
+.sb-brand-txt small{font-size:11px;color:var(--sb-muted)}
+.sb-close{display:none;background:transparent;border:0;color:var(--sb-muted);cursor:pointer;padding:6px;border-radius:6px}
+.sb-close:hover{background:var(--sb-2);color:#fff}
+
+.sb-nav{flex:1;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.sb-label{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.07em;color:#71717A;padding:10px 10px 5px}
+.sb-item{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#D4D4D8;padding:9px 11px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;text-align:left;transition:all .14s;white-space:nowrap}
+.sb-item svg{flex:none;opacity:.78}
+.sb-item:hover{background:var(--sb-2);color:#fff}
+.sb-item:hover svg{opacity:1}
+.sb-item[aria-selected=true],.sb-item.active{background:var(--sb-active);color:var(--sb-active-ink);font-weight:600}
+.sb-item[aria-selected=true] svg,.sb-item.active svg{opacity:1;color:var(--accent)}
+.sb-item .sb-badge{margin-left:auto;font:600 10.5px var(--f-mono);padding:1px 6px;border-radius:999px;background:rgba(255,255,255,.08);color:#D4D4D8}
+.sb-proj-box{margin:8px 2px 4px;padding:9px 11px;border-radius:8px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07);font-size:11.5px;color:#E4E4E7;line-height:1.35}
+.sb-proj-box .p-title{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.sb-proj-box .p-sub{color:#A1A1AA;font-size:10.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.sb-foot{padding:12px 10px 14px;border-top:1px solid var(--sb-line);display:flex;flex-direction:column;gap:8px}
+.sb-install-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border-radius:8px;border:1px solid rgba(59,130,246,.35);background:rgba(59,130,246,.12);color:#93C5FD;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s}
+.sb-install-btn:hover{background:rgba(59,130,246,.22);color:#fff}
+.sb-sync{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.04);font-size:11.5px;color:#D4D4D8}
+.sb-user{width:100%;display:flex;align-items:center;gap:10px;padding:8px 9px;border-radius:10px;border:1px solid transparent;background:transparent;color:#fff;cursor:pointer;text-align:left;transition:background .15s}
+.sb-user:hover{background:var(--sb-2);border-color:#3F3F46}
+.sb-user .av{width:32px;height:32px;border-radius:50%;background:#27272A;color:#93C5FD;display:grid;place-items:center;font-size:12.5px;font-weight:700;overflow:hidden;flex:none}
+.sb-user .av img{width:100%;height:100%;object-fit:cover;display:block}
+.sb-user-info{min-width:0;flex:1;line-height:1.25}
+.sb-user-info b{display:block;font-size:12.5px;font-weight:600;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sb-user-info small{display:block;font-size:11px;color:#A1A1AA;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.app-main{flex:1;min-width:0;display:flex;flex-direction:column}
+header.topbar{background:var(--surface);border-bottom:1px solid var(--line);position:sticky;top:0;z-index:20}
+.topbar-in{display:flex;align-items:center;gap:12px;padding:12px 24px;max-width:1440px;margin:0 auto}
+.menu-btn{display:none;align-items:center;justify-content:center;width:36px;height:36px;border-radius:8px;border:1px solid var(--line);background:#fff;color:var(--ink);cursor:pointer;flex:none}
+.menu-btn:hover{background:var(--surface-2)}
+.topbar-title{min-width:0;flex:1}
+.topbar-title h1{margin:0;font-size:15.5px;font-weight:700;letter-spacing:-.015em;color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-title .projname{font-size:12px;color:var(--ink-3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.topbar-title .projname:empty{display:none}
+.topbar-actions{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+
+main.content{flex:1;width:100%;max-width:1440px;margin:0 auto;padding:22px 24px 68px}
 section.panel{display:flex;flex-direction:column;gap:18px}
 .card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:20px;box-shadow:var(--sh-sm)}
-.card h2{margin:0 0 4px;font-size:16px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
+.card h2{margin:0 0 4px;font-size:15.5px;font-weight:700;letter-spacing:-.01em;color:var(--ink)}
 .card h3{margin:0 0 6px;font-size:14px;font-weight:600;color:var(--ink)}
 .card .sub{color:var(--ink-2);font-size:13px;margin:0 0 14px;line-height:1.5}
-.card.soft-warn{background:var(--warn-soft);border-color:#ebd7b3;color:#6c4b14}
+.card.soft-warn{background:var(--warn-soft);border-color:#FDE68A;color:#78350F}
 
 /* Form */
 .grid-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:13px}
 .grid-form.c2{grid-template-columns:repeat(auto-fit,minmax(260px,1fr))}
 label.f{display:flex;flex-direction:column;gap:5px;font-size:12px;color:var(--ink-2);font-weight:600}
 label.f input,label.f select,label.f textarea{border:1px solid var(--line);border-radius:var(--r-sm);padding:8px 11px;background:#fff;color:var(--ink);font-size:13.5px;font-weight:400;transition:border-color .15s,box-shadow .15s}
-label.f input:hover,label.f select:hover,label.f textarea:hover{border-color:#c6d2dc}
+label.f input:hover,label.f select:hover,label.f textarea:hover{border-color:#D4D4D8}
 label.f input::placeholder,label.f textarea::placeholder{color:var(--ink-3)}
 label.f.wide{grid-column:1/-1}
-input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(61,110,143,.18);border-color:var(--accent)!important}
+input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(59,130,246,.18);border-color:var(--accent)!important}
 
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
 .btn{border:1px solid var(--line);background:#fff;border-radius:var(--r-sm);padding:8px 14px;cursor:pointer;font-weight:600;font-size:13px;color:var(--ink);transition:all .15s}
-.btn:hover{background:var(--surface-2);border-color:#c8d3dc}
-.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(61,110,143,.18)}
+.btn:hover{background:var(--surface-2);border-color:#D4D4D8}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#fff;box-shadow:0 2px 6px rgba(59,130,246,.22)}
 .btn.primary:hover{background:var(--accent-hover);border-color:var(--accent-hover)}
-.btn.soft{background:var(--accent-soft);border-color:#cddde8;color:var(--accent)}
-.btn.soft:hover{background:#dfebf2}
-.btn.danger{color:var(--bad);border-color:#e8c7c6;background:#fff}
+.btn.soft{background:var(--accent-soft);border-color:#BFDBFE;color:#1D4ED8}
+.btn.soft:hover{background:#DBEAFE}
+.btn.danger{color:var(--bad);border-color:#FECACA;background:#fff}
 .btn.danger:hover{background:var(--bad-soft)}
 .btn.small{padding:4px 9px;font-size:12px;border-radius:6px}
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .hint{font-size:12px;color:var(--ink-2)}
-.drop{border:2px dashed #c8d5df;border-radius:var(--r-md);padding:22px;text-align:center;color:var(--ink-2);cursor:pointer;background:var(--surface-2);transition:all .15s}
-.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);color:var(--accent)}
+.drop{border:2px dashed #D4D4D8;border-radius:var(--r-md);padding:22px;text-align:center;color:var(--ink-2);cursor:pointer;background:var(--surface-2);transition:all .15s}
+.drop:hover,.drop.over{border-color:var(--accent);background:var(--accent-soft);color:#1D4ED8}
 
-/* Tabel lembut */
+/* Tabel */
 .scroll{overflow:auto;max-width:100%;border:1px solid var(--line);border-radius:var(--r-sm);background:#fff}
 table{border-collapse:separate;border-spacing:0;font-size:12.5px}
 th,td{border-right:1px solid var(--line-2);border-bottom:1px solid var(--line-2);padding:6px 8px;vertical-align:middle}
 th{background:var(--surface-2);font-weight:600;color:var(--ink-2);font-size:11.5px;text-align:center;position:sticky;top:0;z-index:2;letter-spacing:.01em}
 .num{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
-tr.sec td{background:#f1f5f8;font-weight:600;color:var(--ink)}
+tr.sec td{background:#F4F4F5;font-weight:600;color:var(--ink)}
 tr.tot td{background:var(--surface-2);font-weight:600}
 td input.cell-in{width:100%;border:1px solid transparent;background:transparent;padding:4px 6px;border-radius:5px;font-size:12.5px}
 td input.cell-in:hover{border-color:var(--line)}
@@ -122,28 +196,28 @@ td input.cell-in:focus{border-color:var(--accent);background:#fff}
 td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 
 .pill{display:inline-flex;gap:5px;align-items:center;border-radius:999px;padding:2px 10px;font-size:11.5px;font-weight:600;white-space:nowrap}
-.pill.good{background:var(--good-soft);color:var(--good)}
-.pill.bad{background:var(--bad-soft);color:var(--bad)}
-.pill.warn{background:var(--warn-soft);color:var(--warn)}
-.pill.info{background:var(--accent-soft);color:var(--accent)}
+.pill.good{background:var(--good-soft);color:#15803D}
+.pill.bad{background:var(--bad-soft);color:#B91C1C}
+.pill.warn{background:var(--warn-soft);color:#B45309}
+.pill.info{background:var(--accent-soft);color:#1D4ED8}
 .pill.neutral{background:var(--line-2);color:var(--ink-2)}
 
 /* Schedule grid */
 .sched th.wk{min-width:56px;cursor:pointer;user-select:none;line-height:1.25}
 .sched th.wk small{display:block;font-weight:400;font-size:10px;color:var(--ink-3)}
-.sched th.wk.lib{background:repeating-linear-gradient(135deg,#eef2f5 0 5px,#e2e8ed 5px 10px)}
+.sched th.wk.lib{background:repeating-linear-gradient(135deg,#F4F4F5 0 5px,#E4E4E7 5px 10px)}
 .sched td.cell{min-width:56px;height:30px;text-align:center;font-family:var(--f-mono);font-size:11.5px;cursor:crosshair;user-select:none;touch-action:none;padding:2px}
-.sched td.cell.lib{background:repeating-linear-gradient(135deg,#f5f7f9 0 5px,#ebeff3 5px 10px)}
-.sched td.cell.on{background:var(--plan-soft);color:#29557a;box-shadow:inset 0 -3px 0 var(--plan)}
-.sched td.cell.pv{background:#cde1f1}
-.sched td.cell.pv.er{background:#f3d2d1}
+.sched td.cell.lib{background:repeating-linear-gradient(135deg,#FAFAFA 0 5px,#EFEFEF 5px 10px)}
+.sched td.cell.on{background:var(--plan-soft);color:#1E40AF;box-shadow:inset 0 -3px 0 var(--plan)}
+.sched td.cell.pv{background:#BFDBFE}
+.sched td.cell.pv.er{background:#FECACA}
 .sched.locked td.cell{cursor:default}
 .sched td.cell input{width:50px;border:1px solid var(--line);border-radius:4px;text-align:right;font:11.5px var(--f-mono);padding:2px 3px}
 .sched .stick{position:sticky;left:0;z-index:3;background:#fff}
 .sched .stick1{width:var(--no-w);min-width:var(--no-w);max-width:var(--no-w);text-align:center;overflow-wrap:anywhere;word-break:break-word}
 .sched .stick2{left:var(--no-w);box-shadow:inset -1px 0 0 var(--line)}
 .sched th.stick{z-index:4;background:var(--surface-2)}
-.sched tr.sec td.stick{background:#f1f5f8}
+.sched tr.sec td.stick{background:#F4F4F5}
 .sched tr.tot td.stick{background:var(--surface-2)}
 .sched td.real{background:var(--real-soft)}
 .uraian{min-width:240px;max-width:340px}
@@ -153,42 +227,42 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 .toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
 .seg{display:inline-flex;border:1px solid var(--line);border-radius:var(--r-sm);overflow:hidden;background:var(--surface-2);padding:2px;gap:2px}
 .seg button{border:0;background:transparent;padding:6px 12px;border-radius:6px;cursor:pointer;font-size:12.5px;font-weight:500;color:var(--ink-2);transition:all .15s}
-.seg button[aria-pressed=true]{background:#fff;color:var(--accent);font-weight:600;box-shadow:0 1px 3px rgba(38,50,60,.08)}
+.seg button[aria-pressed=true]{background:#fff;color:var(--ink);font-weight:600;box-shadow:0 1px 3px rgba(24,24,27,.08)}
 
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:12px}
-.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:15px 17px;box-shadow:var(--sh-sm)}
+.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.tile{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:16px 18px;box-shadow:var(--sh-sm)}
 .tile .k{font-size:11px;color:var(--ink-2);text-transform:uppercase;letter-spacing:.06em;font-weight:600}
-.tile .v{font:700 22px var(--f-mono);font-variant-numeric:tabular-nums;margin-top:4px;color:var(--ink)}
+.tile .v{font:700 23px var(--f-mono);font-variant-numeric:tabular-nums;margin-top:4px;color:var(--ink)}
 .tile .v small{font-size:13px;color:var(--ink-3);font-weight:500}
 
 .weeks{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
 .wchip{flex:none;border:1px solid var(--line);background:#fff;border-radius:10px;padding:7px 12px;cursor:pointer;text-align:left;min-width:98px;transition:all .15s}
-.wchip:hover{border-color:#c3d3df;background:var(--surface-2)}
+.wchip:hover{border-color:#A1A1AA;background:var(--surface-2)}
 .wchip b{display:block;font-size:12.5px;color:var(--ink)}
 .wchip span{font-size:11px;color:var(--ink-3)}
 .wchip[aria-selected=true]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent);background:var(--accent-soft)}
 .wchip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--line)}
 .wchip .dot.has{background:var(--real)}
 
-.prog td input{width:78px;border:1px solid var(--line);border-radius:5px;padding:4px 6px;text-align:right;font:12px var(--f-mono);background:#fffdf8}
+.prog td input{width:78px;border:1px solid var(--line);border-radius:5px;padding:4px 6px;text-align:right;font:12px var(--f-mono);background:#FFFDF8}
 .prog td input:focus{border-color:var(--accent);background:#fff}
 .prog td.over{background:var(--bad-soft)}
 .prog th.grp{border-bottom:1px solid var(--line)}
-.prog .g1{background:#fafbfc}.prog .g2{background:#fdf7f3}.prog .g3{background:#f5f9fc}
+.prog .g1{background:#FAFAFA}.prog .g2{background:#FFF8F4}.prog .g3{background:#F5F9FF}
 
 .chart-wrap{position:relative}
 .chart-wrap svg{width:100%;height:auto;display:block}
-.tip{position:absolute;pointer-events:none;background:#26323c;color:#fff;border-radius:8px;padding:8px 11px;font-size:12px;line-height:1.5;white-space:nowrap;display:none;z-index:5;box-shadow:0 6px 18px rgba(24,36,46,.22)}
+.tip{position:absolute;pointer-events:none;background:#18181B;color:#fff;border-radius:8px;padding:8px 11px;font-size:12px;line-height:1.5;white-space:nowrap;display:none;z-index:5;box-shadow:0 8px 20px rgba(24,24,27,.24)}
 .tip .mono{font-family:var(--f-mono)}
 
-.modal-bg{position:fixed;inset:0;background:rgba(38,50,60,.42);backdrop-filter:blur(2px);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
+.modal-bg{position:fixed;inset:0;background:rgba(24,24,27,.48);backdrop-filter:blur(2px);z-index:50;display:flex;align-items:flex-start;justify-content:center;padding:4vh 16px;overflow:auto}
 .modal{background:#fff;border-radius:var(--r-lg);max-width:1160px;width:100%;padding:22px;display:flex;flex-direction:column;gap:14px;box-shadow:var(--sh-md);border:1px solid var(--line)}
 .modal.sm{max-width:560px}
 .modal h3{margin:0;font-size:16.5px;font-weight:700}
 .raw th select{font-size:11.5px;padding:2px;border:1px solid var(--line);border-radius:4px;max-width:120px}
 .raw tr.hdr td{background:var(--warn-soft)}
-.raw tr.skip td{color:#a8b4bf}
-.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#26323c;color:#fff;padding:10px 18px;border-radius:999px;z-index:60;font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 6px 20px rgba(24,36,46,.22)}
+.raw tr.skip td{color:#A1A1AA}
+.toast{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);background:#18181B;color:#fff;padding:10px 18px;border-radius:999px;z-index:60;font-size:13px;font-weight:500;opacity:0;transition:opacity .2s;pointer-events:none;box-shadow:0 8px 22px rgba(24,24,27,.28)}
 .toast.show{opacity:1}
 .empty{padding:36px 24px;text-align:center;color:var(--ink-2)}
 .sign{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin-top:24px;text-align:center;font-size:12px}
@@ -200,44 +274,44 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 .foto .row{padding:7px;gap:6px;flex-wrap:nowrap}
 .foto input{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:4px 7px;font-size:12px;background:#fff}
 
-/* Beranda proyek */
-.home-hero{background:linear-gradient(135deg,#ffffff 0%,#f0f5f8 100%);border:1px solid var(--line);border-radius:var(--r-lg);padding:22px 24px;display:flex;flex-wrap:wrap;gap:16px;align-items:center;justify-content:space-between;box-shadow:var(--sh-sm)}
-.home-hero h1{margin:0;font-size:21px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
-.home-hero p{margin:4px 0 0;color:var(--ink-2);font-size:13.5px}
-.search-in{border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff;min-width:220px;font-size:13px}
-.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(320px,1fr));gap:14px}
-.pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:var(--sh-sm);transition:transform .15s,box-shadow .15s,border-color .15s}
-.pcard:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:#c6d7e3}
-.pcard h3{margin:0;font-size:15px;font-weight:700;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+/* Dashboard / Beranda */
+.home-hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;box-shadow:var(--sh-sm)}
+.home-hero h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
+.home-hero p{margin:3px 0 0;color:var(--ink-2);font-size:13.5px}
+.search-in{border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff;min-width:230px;font-size:13px}
+.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
+.pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:var(--sh-sm);transition:transform .14s,box-shadow .14s,border-color .14s}
+.pcard:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:#D4D4D8}
+.pcard h3{margin:0;font-size:14.5px;font-weight:700;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .pcard .meta{font-size:12.5px;color:var(--ink-2);line-height:1.5}
 .bar{position:relative;height:8px;background:var(--line-2);border-radius:999px;overflow:hidden}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
 .pcard .stat{display:flex;justify-content:space-between;font:12px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink-2)}
+.pcard-quick{display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--line-2);margin-top:2px}
 
 /* Struktur Organisasi Tree */
 .org-scroll{overflow:auto;padding:24px 16px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);text-align:center}
-.org-roots{display:inline-flex;gap:28px;align-items:flex-start;justify-content:center}
 .org-tree ul{padding-top:20px;position:relative;display:flex;justify-content:center;list-style:none;margin:0;padding-left:0}
 .org-tree>ul{padding-top:0}
 .org-tree li{text-align:center;list-style-type:none;position:relative;padding:20px 8px 0 8px}
 .org-tree>ul>li{padding-top:0}
-.org-tree li::before,.org-tree li::after{content:'';position:absolute;top:0;right:50%;border-top:1.5px solid #c2cfd8;width:50%;height:20px}
-.org-tree li::after{right:auto;left:50%;border-left:1.5px solid #c2cfd8}
+.org-tree li::before,.org-tree li::after{content:'';position:absolute;top:0;right:50%;border-top:1.5px solid #D4D4D8;width:50%;height:20px}
+.org-tree li::after{right:auto;left:50%;border-left:1.5px solid #D4D4D8}
 .org-tree li:only-child::after,.org-tree li:only-child::before{display:none}
 .org-tree li:only-child{padding-top:0}
 .org-tree li:first-child::before,.org-tree li:last-child::after{border:0 none}
-.org-tree li:last-child::before{border-right:1.5px solid #c2cfd8;border-radius:0 6px 0 0}
+.org-tree li:last-child::before{border-right:1.5px solid #D4D4D8;border-radius:0 6px 0 0}
 .org-tree li:first-child::after{border-radius:6px 0 0 0}
-.org-tree ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:1.5px solid #c2cfd8;width:0;height:20px}
+.org-tree ul ul::before{content:'';position:absolute;top:0;left:50%;border-left:1.5px solid #D4D4D8;width:0;height:20px}
 .org-tree>ul>li::before,.org-tree>ul>li::after{display:none}
-.org-node{display:inline-flex;flex-direction:column;gap:3px;min-width:154px;max-width:205px;padding:10px 12px 11px;border-radius:10px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--accent);box-shadow:0 2px 6px rgba(38,50,60,.05);cursor:pointer;text-align:center;transition:transform .12s,box-shadow .12s,border-color .12s;vertical-align:top}
-.org-node:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(38,50,60,.1);border-color:#b8cbd8}
+.org-node{display:inline-flex;flex-direction:column;gap:3px;min-width:154px;max-width:205px;padding:10px 12px 11px;border-radius:10px;background:#fff;border:1px solid var(--line);border-top:3px solid var(--accent);box-shadow:0 2px 6px rgba(24,24,27,.05);cursor:pointer;text-align:center;transition:transform .12s,box-shadow .12s,border-color .12s;vertical-align:top}
+.org-node:hover{transform:translateY(-2px);box-shadow:0 6px 14px rgba(24,24,27,.1);border-color:#A1A1AA}
 .org-node.p-kontraktor{border-top-color:var(--accent)}
 .org-node.p-owner{border-top-color:var(--good)}
-.org-node.p-konsultan{border-top-color:#c28b35}
-.org-node .oj{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:var(--accent);line-height:1.25}
-.org-node.p-owner .oj{color:var(--good)}
-.org-node.p-konsultan .oj{color:var(--warn)}
+.org-node.p-konsultan{border-top-color:var(--real)}
+.org-node .oj{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:.04em;color:#1D4ED8;line-height:1.25}
+.org-node.p-owner .oj{color:#15803D}
+.org-node.p-konsultan .oj{color:#C2410C}
 .org-node .on{font-size:13px;font-weight:700;color:var(--ink);line-height:1.3;word-wrap:break-word}
 .org-node .op{font-size:11px;color:var(--ink-2)}
 .org-node .ok{font-size:11px;color:var(--ink-3);font-family:var(--f-mono)}
@@ -247,9 +321,18 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 /* Berita Acara */
 .ba-sig-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
 .ba-sig-card{border:1px solid var(--line);border-radius:var(--r-sm);padding:13px;background:var(--surface-2);display:flex;flex-direction:column;gap:8px}
-.ba-sig-card .role-tag{font-size:11px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.05em}
+.ba-sig-card .role-tag{font-size:11px;font-weight:700;color:#1D4ED8;text-transform:uppercase;letter-spacing:.05em}
 .ba-papers{display:flex;flex-direction:column;gap:18px;align-items:center}
-.ba-paper{width:100%;max-width:794px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:42px 52px;box-shadow:var(--sh-sm);font:12pt/1.55 var(--f-serif);color:#111}
+.ba-paper{width:100%;max-width:794px;background:#fff;border:1px solid var(--line);border-radius:6px;padding:42px 52px;box-shadow:var(--sh-sm);font:12pt/1.55 var(--f-serif);color:#111;position:relative;overflow:hidden}
+.ba-paper.has-kop-h{padding-top:16px}
+.ba-paper.has-kop-f{padding-bottom:16px}
+.ba-kop-img{display:block;width:calc(100% + 104px);margin-left:-52px;max-height:110px;object-fit:contain}
+.ba-kop-img.top{margin-top:-16px;margin-bottom:18px}
+.ba-kop-img.bot{margin-bottom:-16px;margin-top:20px}
+.kop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+.kop-box{border:1px solid var(--line);border-radius:var(--r-sm);padding:13px;background:var(--surface-2);display:flex;flex-direction:column;gap:8px}
+.kop-prev{border:1px dashed #D4D4D8;border-radius:6px;background:#fff;min-height:64px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px;font-size:12px;color:var(--ink-3)}
+.kop-prev img{max-width:100%;max-height:76px;object-fit:contain;display:block}
 .ba-paper .ba-title{text-align:center;font-weight:700;font-size:12.5pt;line-height:1.45;margin-bottom:22px;text-transform:uppercase}
 .ba-paper .ba-meta{width:100%;border-collapse:collapse;margin-bottom:18px;font-size:11.5pt}
 .ba-paper .ba-meta td{border:0;padding:2px 4px;vertical-align:top}
@@ -269,50 +352,40 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 .ba-paper .ba-ttd .jb{font-size:10pt;line-height:1.3;padding-top:1px}
 .ba-page-badge{font:600 11px var(--f-sans);color:var(--ink-3);text-transform:uppercase;letter-spacing:.06em;margin-bottom:6px;align-self:flex-start}
 
-
-/* Cloud Auth & Sync UI */
-.auth-btn{display:inline-flex;align-items:center;gap:8px;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 13px;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s;white-space:nowrap}
-.auth-btn:hover{background:var(--surface-2);border-color:#c2d2de}
-.auth-btn.google{border-color:#d4dde4;box-shadow:0 1px 2px rgba(38,50,60,.05)}
-.auth-btn.google:hover{border-color:#adc2d2;background:#f9fbfd}
-.auth-btn .av{width:22px;height:22px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:11px;font-weight:700;overflow:hidden;flex:none}
-.auth-btn .av img{width:100%;height:100%;object-fit:cover;display:block}
-.sync-dot{width:8px;height:8px;border-radius:50%;background:var(--ink-3);flex:none}
-.sync-dot.synced{background:var(--good)}
-.sync-dot.syncing{background:var(--accent);animation:spPulse 1.1s ease-in-out infinite}
-.sync-dot.offline{background:#d49635}
-.sync-dot.error{background:var(--bad)}
+/* Cloud & Sync dots */
+.sync-dot{width:8px;height:8px;border-radius:50%;background:#71717A;flex:none;display:inline-block}
+.sync-dot.synced{background:#22C55E}
+.sync-dot.syncing{background:#60A5FA;animation:spPulse 1.1s ease-in-out infinite}
+.sync-dot.offline{background:#F59E0B}
+.sync-dot.error{background:#EF4444}
 @keyframes spPulse{0%,100%{opacity:1}50%{opacity:.35}}
-.cloud-bar{background:linear-gradient(135deg,#f1f6fa 0%,#ffffff 100%);border:1px solid #d4e2ec;border-radius:var(--r-md);padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
+.cloud-bar{background:linear-gradient(135deg,#EFF6FF 0%,#FFFFFF 100%);border:1px solid #BFDBFE;border-radius:var(--r-md);padding:14px 18px;display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between}
 .cloud-bar b{color:var(--ink)}
-.cloud-bar.warn{background:var(--warn-soft);border-color:#ebd7b3}
+.cloud-bar.warn{background:var(--warn-soft);border-color:#FDE68A}
 .cloud-acct{display:flex;align-items:center;gap:12px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm)}
 .cloud-acct .av-lg{width:42px;height:42px;border-radius:50%;background:var(--accent-soft);color:var(--accent);display:grid;place-items:center;font-size:16px;font-weight:700;overflow:hidden;flex:none}
 .cloud-acct .av-lg img{width:100%;height:100%;object-fit:cover;display:block}
-.code-box{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font:11.5px/1.45 var(--f-mono);overflow:auto;color:var(--ink)}
-.ba-paper{position:relative;overflow:hidden}
-.ba-paper.has-kop-h{padding-top:16px}
-.ba-paper.has-kop-f{padding-bottom:16px}
-.ba-kop-img{display:block;width:calc(100% + 104px);margin-left:-52px;max-height:110px;object-fit:contain}
-.ba-kop-img.top{margin-top:-16px;margin-bottom:18px}
-.ba-kop-img.bot{margin-bottom:-16px;margin-top:20px}
-.kop-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.kop-box{border:1px solid var(--line);border-radius:var(--r-sm);padding:13px;background:var(--surface-2);display:flex;flex-direction:column;gap:8px}
-.kop-prev{border:1px dashed #c8d5df;border-radius:6px;background:#fff;min-height:64px;display:flex;align-items:center;justify-content:center;overflow:hidden;padding:6px;font-size:12px;color:var(--ink-3)}
-.kop-prev img{max-width:100%;max-height:76px;object-fit:contain;display:block}
-
-/* PWA Install Button & Guide */
-.install-btn{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft)!important;border-color:#c6d9e6!important;color:var(--accent)!important;font-weight:600}
-.install-btn:hover{background:#dce9f2!important}
 .install-steps{display:flex;flex-direction:column;gap:10px;font-size:13px;color:var(--ink)}
 .install-step{background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-sm);padding:11px 13px;line-height:1.5}
-.install-step b{color:var(--accent)}
-@media (max-width:900px){
-  .ba-kop-img{width:calc(100% + 40px);margin-left:-20px}
+.install-step b{color:#1D4ED8}
+
+@media (max-width:960px){
+  .login-gate{grid-template-columns:1fr}
+  .lg-left{padding:28px 24px}
+  .lg-hero h1{font-size:26px}
+  .lg-features{grid-template-columns:1fr}
+  .lg-right{padding:36px 22px}
+  aside.sidebar{position:fixed;left:0;top:0;bottom:0;transform:translateX(-100%);box-shadow:0 16px 40px rgba(0,0,0,.35)}
+  aside.sidebar.open{transform:translateX(0)}
+  .sb-close{display:inline-flex}
+  .menu-btn{display:inline-flex}
+  .topbar-in{padding:11px 16px}
+  main.content{padding:16px 16px 64px}
 }
 @media (max-width:900px){
   .ba-sig-grid{grid-template-columns:1fr}
   .ba-paper{padding:24px 20px;font-size:10.5pt}
+  .ba-kop-img{width:calc(100% + 40px);margin-left:-20px}
   .ba-paper p,.ba-paper .ba-meta,.ba-paper .ba-id{font-size:10.5pt}
   .ba-paper .ba-ttd{font-size:9pt}
 }
@@ -320,7 +393,9 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 @media print{
   @page{size:A3 landscape;margin:10mm}
   body{background:#fff}
-  header.top,nav.tabs,.no-print,.toolbar .row,.weeks,.tiles{display:none!important}
+  .login-gate,aside.sidebar,.sb-backdrop,header.topbar,.no-print,.toolbar .row,.weeks,.tiles{display:none!important}
+  .app-shell{display:block}
+  main.content{padding:0;max-width:none}
   .card{border:0;padding:0;box-shadow:none}
   .scroll{overflow:visible!important;border:0;max-height:none!important}
   #ksCard{break-before:page}
@@ -335,38 +410,145 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 </style>
 </head>
 <body>
-<header class="top">
-  <div class="wrap">
-    <div class="brand">
-      <div class="brand-mark" aria-hidden="true">
-        <svg width="20" height="20" viewBox="0 0 22 22"><rect x="3" y="2" width="16" height="18" rx="3" fill="#fdfeff"/><rect x="6" y="5.5" width="7" height="1.6" rx=".8" fill="#3d6e8f"/><rect x="6" y="8.4" width="10" height="1.2" rx=".6" fill="#cdd9e2"/><path d="M6 16.8 C 9.5 16.8, 10.5 11.4, 15.6 11.4" fill="none" stroke="#dc8258" stroke-width="2" stroke-linecap="round"/><circle cx="15.8" cy="11.4" r="1.4" fill="#2f7d57"/></svg>
+
+<!-- ========== GERBANG LOGIN (KHUSUS GOOGLE LOGIN) ========== -->
+<div id="loginGate" class="login-gate">
+  <div class="lg-left">
+    <div class="lg-brand">
+      <div class="lg-brand-mark" aria-hidden="true">
+        <svg width="21" height="21" viewBox="0 0 22 22"><rect x="3" y="2" width="16" height="18" rx="3" fill="#fff"/><rect x="6" y="5.5" width="7" height="1.6" rx=".8" fill="#18181B"/><rect x="6" y="8.4" width="10" height="1.2" rx=".6" fill="#D4D4D8"/><path d="M6 16.8 C 9.5 16.8, 10.5 11.4, 15.6 11.4" fill="none" stroke="#F47230" stroke-width="2" stroke-linecap="round"/><circle cx="15.8" cy="11.4" r="1.4" fill="#3B82F6"/></svg>
       </div>
-      <div class="brand-text">
-        <span>SatuProyek</span>
-        <small>Administrasi Proyek</small>
+      <div class="lg-brand-name">SatuProyek<small>Administrasi Proyek</small></div>
+    </div>
+
+    <div class="lg-hero">
+      <div class="lg-pill"><i></i>All-in-One Construction Admin</div>
+      <h1>Satu ruang kerja rapi untuk seluruh administrasi proyek.</h1>
+      <p>Kelola item BOQ, jadwal Master Schedule, laporan Progress &amp; Kurva S, Struktur Organisasi, hingga Berita Acara PHO &amp; FHO — tersinkron otomatis di PC dan smartphone.</p>
+      <div class="lg-features">
+        <div class="lg-feat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 4 5-6"/></svg>Master Schedule &amp; Kurva S</div>
+        <div class="lg-feat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 8h10M7 12h10M7 16h6"/></svg>Progress Mingguan &amp; Foto</div>
+        <div class="lg-feat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="15" width="6" height="4" rx="1"/><rect x="15" y="15" width="6" height="4" rx="1"/><path d="M12 7v4M6 15v-4h12v4"/></svg>Struktur Organisasi</div>
+        <div class="lg-feat"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M9 15l2 2 4-4"/></svg>Berita Acara PHO &amp; FHO</div>
+      </div>
+      <div class="lg-mini-chart">
+        <div class="lg-mini-head"><b>Ilustrasi Kurva S Proyek</b><span>Rencana vs Realisasi</span></div>
+        <svg viewBox="0 0 360 74" width="100%" height="74" aria-hidden="true">
+          <line x1="0" y1="68" x2="360" y2="68" stroke="rgba(255,255,255,.12)" stroke-width="1"/>
+          <line x1="0" y1="38" x2="360" y2="38" stroke="rgba(255,255,255,.06)" stroke-dasharray="3 3"/>
+          <path d="M8,66 C 80,66 130,36 220,16 C 280,8 320,7 352,7" fill="none" stroke="#3B82F6" stroke-width="2.4" stroke-linecap="round"/>
+          <path d="M8,66 C 72,66 122,42 195,25 C 218,20 236,19 252,18" fill="none" stroke="#F47230" stroke-width="2.6" stroke-linecap="round"/>
+          <circle cx="252" cy="18" r="4" fill="#F47230" stroke="#18181B" stroke-width="2"/>
+        </svg>
       </div>
     </div>
-    <div class="projname" id="projname"></div>
-    <div class="top-actions"><button id="btnInstall" class="install-btn" hidden title="Install SatuProyek sebagai aplikasi di PC atau HP">⬇ Install App</button><span id="authSlot"></span><button id="btnHome" hidden>← Semua proyek</button></div>
+
+    <div class="lg-foot">SatuProyek · Terenkripsi &amp; tersinkron melalui Google Auth + Supabase Cloud</div>
   </div>
-</header>
-<nav class="tabs" id="tabsNav" aria-label="Modul proyek">
-  <div class="wrap" role="tablist">
-    <button role="tab" data-tab="proyek"><span class="n">1</span>Proyek &amp; BOQ</button>
-    <button role="tab" data-tab="jadwal"><span class="n">2</span>Master Schedule</button>
-    <button role="tab" data-tab="progress"><span class="n">3</span>Progress &amp; Kurva S</button>
-    <button role="tab" data-tab="org"><span class="n">4</span>Struktur Organisasi</button>
-    <button role="tab" data-tab="ba"><span class="n">5</span>Berita Acara</button>
+
+  <div class="lg-right">
+    <div class="lg-card">
+      <div>
+        <h2>Masuk ke SatuProyek</h2>
+        <p class="lg-sub">Gunakan akun Google yang terdaftar untuk membuka dashboard proyek dan sinkronisasi data Cloud Anda.</p>
+      </div>
+      <div id="loginErr" class="lg-err" hidden></div>
+      <button type="button" class="lg-google-btn" id="btnGateGoogle">
+        <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.83z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3c-1.07.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.28v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.21 7.21 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09C6.23 6.86 8.88 4.75 12 4.75z"/></svg>
+        <span>Masuk dengan Google</span>
+      </button>
+      <div class="lg-note">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+        <span>Akses khusus akun Google terdaftar. Seluruh data proyek dan foto tersimpan privat pada akun Anda masing-masing.</span>
+      </div>
+      <div class="lg-install-row">
+        <button type="button" class="btn soft small" id="btnInstallGate" hidden>⬇ Install SatuProyek di perangkat ini</button>
+      </div>
+    </div>
   </div>
-</nav>
-<main class="wrap">
-  <section class="panel" id="tab-home" hidden></section>
-  <section class="panel" id="tab-proyek"></section>
-  <section class="panel" id="tab-jadwal" hidden></section>
-  <section class="panel" id="tab-progress" hidden></section>
-  <section class="panel" id="tab-org" hidden></section>
-  <section class="panel" id="tab-ba" hidden></section>
-</main>
+</div>
+
+<!-- ========== APP SHELL (SIDEBAR + TOPBAR + CONTENT) ========== -->
+<div id="appShell" class="app-shell" hidden>
+  <div id="sbBackdrop" class="sb-backdrop"></div>
+  <aside id="sidebar" class="sidebar" aria-label="Navigasi utama">
+    <div class="sb-brand">
+      <div class="sb-brand-mark" aria-hidden="true">
+        <svg width="18" height="18" viewBox="0 0 22 22"><rect x="3" y="2" width="16" height="18" rx="3" fill="#fff"/><rect x="6" y="5.5" width="7" height="1.6" rx=".8" fill="#18181B"/><rect x="6" y="8.4" width="10" height="1.2" rx=".6" fill="#D4D4D8"/><path d="M6 16.8 C 9.5 16.8, 10.5 11.4, 15.6 11.4" fill="none" stroke="#F47230" stroke-width="2" stroke-linecap="round"/><circle cx="15.8" cy="11.4" r="1.4" fill="#3B82F6"/></svg>
+      </div>
+      <div class="sb-brand-txt"><b>SatuProyek</b><small>Administrasi Proyek</small></div>
+      <button type="button" class="sb-close" id="btnSbClose" aria-label="Tutup menu">✕</button>
+    </div>
+
+    <nav class="sb-nav" id="sbNav">
+      <div class="sb-label">Menu Utama</div>
+      <button type="button" class="sb-item" id="navHome">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Dashboard Proyek</span>
+      </button>
+
+      <div id="tabsNav" hidden>
+        <div class="sb-label" style="margin-top:10px">Proyek Aktif</div>
+        <div class="sb-proj-box" id="sbProjBox" hidden>
+          <div class="p-title" id="sbProjTitle"></div>
+          <div class="p-sub" id="sbProjSub"></div>
+        </div>
+        <button type="button" class="sb-item" role="tab" data-tab="proyek">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M8 13h8M8 17h5"/></svg>
+          <span>Proyek &amp; BOQ</span><span class="sb-badge">1</span>
+        </button>
+        <button type="button" class="sb-item" role="tab" data-tab="jadwal">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18M8 14h4M12 18h4"/></svg>
+          <span>Master Schedule</span><span class="sb-badge">2</span>
+        </button>
+        <button type="button" class="sb-item" role="tab" data-tab="progress">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M7 15l4-4 4 4 5-6"/></svg>
+          <span>Progress &amp; Kurva S</span><span class="sb-badge">3</span>
+        </button>
+        <button type="button" class="sb-item" role="tab" data-tab="org">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="3" width="6" height="4" rx="1"/><rect x="3" y="15" width="6" height="4" rx="1"/><rect x="15" y="15" width="6" height="4" rx="1"/><path d="M12 7v4M6 15v-4h12v4"/></svg>
+          <span>Struktur Organisasi</span><span class="sb-badge">4</span>
+        </button>
+        <button type="button" class="sb-item" role="tab" data-tab="ba">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+          <span>Berita Acara</span><span class="sb-badge">5</span>
+        </button>
+      </div>
+    </nav>
+
+    <div class="sb-foot">
+      <button type="button" id="btnInstall" class="sb-install-btn" hidden title="Install SatuProyek sebagai aplikasi di PC atau HP">⬇ Install App</button>
+      <div class="sb-sync" id="sbSyncRow"><span class="sync-dot" id="sbSyncDot"></span><span id="sbSyncText">Menyiapkan...</span></div>
+      <div id="authSlot"></div>
+    </div>
+  </aside>
+
+  <div class="app-main">
+    <header class="topbar">
+      <div class="topbar-in">
+        <button type="button" class="menu-btn" id="btnMenu" aria-label="Buka menu">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+        </button>
+        <div class="topbar-title">
+          <h1 id="pageTitle">Dashboard Proyek</h1>
+          <div class="projname" id="projname"></div>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn small" id="btnHome" hidden>← Dashboard</button>
+        </div>
+      </div>
+    </header>
+    <main class="content">
+      <section class="panel" id="tab-home" hidden></section>
+      <section class="panel" id="tab-proyek"></section>
+      <section class="panel" id="tab-jadwal" hidden></section>
+      <section class="panel" id="tab-progress" hidden></section>
+      <section class="panel" id="tab-org" hidden></section>
+      <section class="panel" id="tab-ba" hidden></section>
+    </main>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
@@ -726,22 +908,53 @@ function itemPlanCum(id, w) { let c = 0; for (let k = 0; k <= w; k++) c += planC
 
 /* ================= Tabs ================= */
 function updateProjHeader() {
-  if (!S) { $("#projname").textContent = ""; return; }
+  const box = $("#sbProjBox"), st = $("#sbProjTitle"), ss = $("#sbProjSub");
+  if (!S) {
+    $("#projname").textContent = "";
+    if (box) box.hidden = true;
+    return;
+  }
   const P = S.project;
   const dl = detectDocType(P.spk);
+  const title = cleanTxt(P.judul) || "(Proyek tanpa judul)";
+  const sub = [P.kontraktor, P.spk ? `${dl} ${P.spk}` : ""].filter(Boolean).join(" · ");
   $("#projname").textContent = P.judul
     ? `${cleanTxt(P.judul)}${P.spk ? " · " + dl + " " + P.spk : ""}`
     : (P.spk ? `${dl} ${P.spk}` : "Belum ada proyek");
+  if (box && st && ss) {
+    box.hidden = false;
+    st.textContent = title;
+    ss.textContent = sub || "Lengkapi data proyek";
+  }
 }
 function setTab(t) {
   if (!["proyek", "jadwal", "progress", "org", "ba"].includes(t)) t = "proyek";
   S.ui.tab = t; save();
-  $$("nav.tabs button").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
+  if ($("#navHome")) $("#navHome").classList.remove("active");
+  $$("#tabsNav button[data-tab]").forEach(b => b.setAttribute("aria-selected", b.dataset.tab === t));
   ["home", "proyek", "jadwal", "progress", "org", "ba"].forEach(k => $("#tab-" + k).hidden = k !== t);
   $("#tabsNav").hidden = false; $("#btnHome").hidden = false;
+  if ($("#pageTitle")) $("#pageTitle").textContent = TAB_TITLES[t] || "Proyek";
   render();
 }
-$$("nav.tabs button").forEach(b => b.onclick = () => setTab(b.dataset.tab));
+const TAB_TITLES = {
+  proyek: "Proyek & Item BOQ",
+  jadwal: "Master Schedule",
+  progress: "Progress Mingguan & Kurva S",
+  org: "Struktur Organisasi",
+  ba: "Berita Acara (PHO & FHO)"
+};
+function closeSidebar() {
+  const sb = $("#sidebar"), bd = $("#sbBackdrop");
+  if (sb) sb.classList.remove("open");
+  if (bd) bd.classList.remove("show");
+}
+function openSidebar() {
+  const sb = $("#sidebar"), bd = $("#sbBackdrop");
+  if (sb) sb.classList.add("open");
+  if (bd) bd.classList.add("show");
+}
+$$("#tabsNav button[data-tab]").forEach(b => b.onclick = () => { closeSidebar(); setTab(b.dataset.tab); });
 function render() {
   updateProjHeader();
   if (S.ui.tab === "proyek") renderProyek();
@@ -1166,24 +1379,24 @@ function drawChart(host, upTo) {
   const maxY = Math.max(100, ...pc, ...(rc || [])); const yTop = Math.ceil(maxY / 20) * 20;
   const x = k => m.l + k / N * (w - m.l - m.r), y = v => h - m.b - v / yTop * (h - m.t - m.b);
   let s = `<svg viewBox="0 0 ${w} ${h}" role="img" aria-label="Kurva S rencana${rc ? " dan realisasi" : ""}" style="font-family:var(--f-sans)">`;
-  for (let v = 0; v <= yTop; v += 20) s += `<line x1="${m.l}" x2="${w - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#e8edf1" stroke-width="1"/><text x="${m.l - 8}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#5f6f7e">${v}%</text>`;
-  W.forEach(wk => { if (wk.libur) s += `<rect x="${x(wk.i)}" y="${m.t}" width="${x(1) - x(0)}" height="${h - m.t - m.b}" fill="#eef2f5"/>`; });
+  for (let v = 0; v <= yTop; v += 20) s += `<line x1="${m.l}" x2="${w - m.r}" y1="${y(v)}" y2="${y(v)}" stroke="#E4E4E7" stroke-width="1"/><text x="${m.l - 8}" y="${y(v) + 4}" font-size="11" text-anchor="end" fill="#71717A">${v}%</text>`;
+  W.forEach(wk => { if (wk.libur) s += `<rect x="${x(wk.i)}" y="${m.t}" width="${x(1) - x(0)}" height="${h - m.t - m.b}" fill="#F4F4F5"/>`; });
   const step = Math.ceil(N / 18);
-  W.forEach(wk => { if (wk.i % step === 0 || wk.i === N - 1) s += `<text x="${x(wk.i + 1)}" y="${h - m.b + 16}" font-size="11" text-anchor="middle" fill="#5f6f7e">${roman(wk.i + 1)}</text>`; });
-  s += `<text x="${(m.l + w - m.r) / 2}" y="${h - 6}" font-size="11" text-anchor="middle" fill="#5f6f7e">Minggu ke-</text>`;
-  s += `<line x1="${m.l}" x2="${w - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#a3b1bd" stroke-width="1"/>`;
-  if (upTo != null) s += `<line x1="${x(upTo + 1)}" x2="${x(upTo + 1)}" y1="${m.t}" y2="${y(0)}" stroke="#a3b1bd" stroke-dasharray="3 3"/><text x="${x(upTo + 1) + 4}" y="${m.t + 10}" font-size="10.5" fill="#5f6f7e">Minggu ${roman(upTo + 1)}</text>`;
+  W.forEach(wk => { if (wk.i % step === 0 || wk.i === N - 1) s += `<text x="${x(wk.i + 1)}" y="${h - m.b + 16}" font-size="11" text-anchor="middle" fill="#71717A">${roman(wk.i + 1)}</text>`; });
+  s += `<text x="${(m.l + w - m.r) / 2}" y="${h - 6}" font-size="11" text-anchor="middle" fill="#71717A">Minggu ke-</text>`;
+  s += `<line x1="${m.l}" x2="${w - m.r}" y1="${y(0)}" y2="${y(0)}" stroke="#A1A1AA" stroke-width="1"/>`;
+  if (upTo != null) s += `<line x1="${x(upTo + 1)}" x2="${x(upTo + 1)}" y1="${m.t}" y2="${y(0)}" stroke="#A1A1AA" stroke-dasharray="3 3"/><text x="${x(upTo + 1) + 4}" y="${m.t + 10}" font-size="10.5" fill="#71717A">Minggu ${roman(upTo + 1)}</text>`;
   const path = arr => arr.map((v, k) => `${k ? "L" : "M"}${x(k).toFixed(1)},${y(v).toFixed(1)}`).join("");
   s += `<path d="${path(pc)}" fill="none" stroke="var(--plan)" stroke-width="2" stroke-linejoin="round"/>`;
   pc.forEach((v, k) => { if (k) s += `<circle cx="${x(k)}" cy="${y(v)}" r="2.6" fill="var(--plan)" stroke="#fff" stroke-width="1.5"/>`; });
-  s += `<text x="${x(N) + 6}" y="${y(pc[N]) + 4}" font-size="11.5" fill="#26323c">Rencana ${fmt(pc[N])}%</text>`;
+  s += `<text x="${x(N) + 6}" y="${y(pc[N]) + 4}" font-size="11.5" fill="#18181B">Rencana ${fmt(pc[N])}%</text>`;
   if (rc) {
     s += `<path d="${path(rc)}" fill="none" stroke="var(--real)" stroke-width="2.4" stroke-linejoin="round"/>`;
     rc.forEach((v, k) => { if (k) s += `<circle cx="${x(k)}" cy="${y(v)}" r="${k === rc.length - 1 ? 4.5 : 2.8}" fill="var(--real)" stroke="#fff" stroke-width="1.5"/>`; });
-    const L = rc.length - 1; s += `<text x="${x(L) + 8}" y="${y(rc[L]) + (rc[L] < pc[L] ? 14 : -6)}" font-size="11.5" font-weight="600" fill="#26323c">Realisasi ${fmt(rc[L])}%</text>`;
+    const L = rc.length - 1; s += `<text x="${x(L) + 8}" y="${y(rc[L]) + (rc[L] < pc[L] ? 14 : -6)}" font-size="11.5" font-weight="600" fill="#18181B">Realisasi ${fmt(rc[L])}%</text>`;
   }
   W.forEach(wk => s += `<rect class="hit" data-k="${wk.i + 1}" x="${x(wk.i + 0.5)}" y="${m.t}" width="${x(1) - x(0)}" height="${h - m.t - m.b}" fill="transparent"/>`);
-  s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${y(0)}" stroke="#5f6f7e" stroke-width="1" visibility="hidden"/></svg><div class="tip"></div>`;
+  s += `<line class="xh" x1="0" x2="0" y1="${m.t}" y2="${y(0)}" stroke="#52525B" stroke-width="1" visibility="hidden"/></svg><div class="tip"></div>`;
   host.innerHTML = s;
   const svg = host.querySelector("svg"), tip = host.querySelector(".tip"), xh = svg.querySelector(".xh");
   svg.onpointermove = e => {
@@ -1615,9 +1828,9 @@ const JABATAN_GROUPS = [
 ];
 const ALL_JABATAN = JABATAN_GROUPS.flatMap(([, arr]) => arr);
 const PIHAK_META = {
-  kontraktor: { label: "Kontraktor", color: "#3d6e8f", rgb: [61, 110, 143], pill: "info" },
-  owner: { label: "Owner", color: "#2f7d57", rgb: [47, 125, 87], pill: "good" },
-  konsultan: { label: "Desain / Konsultan", color: "#c28b35", rgb: [194, 139, 53], pill: "warn" }
+  kontraktor: { label: "Kontraktor", color: "#3B82F6", rgb: [59, 130, 246], pill: "info" },
+  owner: { label: "Owner", color: "#16A34A", rgb: [22, 163, 74], pill: "good" },
+  konsultan: { label: "Desain / Konsultan", color: "#F47230", rgb: [244, 114, 48], pill: "warn" }
 };
 function isOrgDescendant(list, candidateId, targetId) {
   if (!candidateId || !targetId) return false;
@@ -2675,24 +2888,31 @@ function userInitials(u) {
 function userDisplayName(u) {
   return cleanTxt(u?.user_metadata?.full_name || u?.user_metadata?.name || u?.email?.split("@")[0] || "Akun Google");
 }
+function updateGateVisibility() {
+  const gate = $("#loginGate"), shell = $("#appShell");
+  if (!gate || !shell) return;
+  const authed = !!cloudUser;
+  gate.hidden = authed;
+  shell.hidden = !authed;
+}
 function renderAuthHeader() {
-  const slot = $("#authSlot"); if (!slot) return;
+  updateGateVisibility();
+  const slot = $("#authSlot"), dot = $("#sbSyncDot"), txt = $("#sbSyncText");
+  if (!slot) return;
   const cfg = getSupaConfig();
-  if (!cfg.configured) {
-    slot.innerHTML = `<button class="auth-btn" id="btnAuthCfg" title="Atur koneksi cloud Supabase & Login Google"><span class="sync-dot"></span>Hubungkan Cloud</button>`;
-    $("#btnAuthCfg").onclick = openCloudConfigModal;
-    return;
-  }
   if (!cloudUser) {
-    slot.innerHTML = `<button class="auth-btn google" id="btnAuthLogin">${GOOGLE_SVG}<span>Masuk dengan Google</span></button>`;
-    $("#btnAuthLogin").onclick = signInWithGoogle;
+    slot.innerHTML = "";
+    if (dot) dot.className = "sync-dot";
+    if (txt) txt.textContent = cfg.configured ? "Belum login" : "Belum terhubung";
     return;
   }
   const st = syncLabel();
+  if (dot) dot.className = `sync-dot ${st.cls}`;
+  if (txt) txt.textContent = syncMsg && syncState === "error" ? "Gagal sinkron" : st.text;
   const av = cloudUser.user_metadata?.avatar_url || cloudUser.user_metadata?.picture || "";
   const avHTML = av ? `<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">` : esc(userInitials(cloudUser));
-  slot.innerHTML = `<button class="auth-btn" id="btnAuthMenu" title="${esc(cloudUser.email || "")} · ${esc(syncMsg || st.text)}"><span class="av">${avHTML}</span><span class="sync-dot ${st.cls}"></span><span>${esc(st.text)}</span></button>`;
-  $("#btnAuthMenu").onclick = openAccountModal;
+  slot.innerHTML = `<button type="button" class="sb-user" id="btnAuthMenu" title="${esc(cloudUser.email || "")} · Klik untuk akun & sinkronisasi"><span class="av">${avHTML}</span><span class="sb-user-info"><b>${esc(userDisplayName(cloudUser))}</b><small>${esc(cloudUser.email || "")}</small></span></button>`;
+  $("#btnAuthMenu").onclick = () => { closeSidebar(); openAccountModal(); };
 }
 
 function initCloud() {
@@ -2712,6 +2932,7 @@ function initCloud() {
     setSyncState("error", "Konfigurasi URL/key Supabase tidak valid");
     return;
   }
+  if ($("#btnGateGoogle")) $("#btnGateGoogle").onclick = signInWithGoogle;
   setSyncState("signedout");
   supa.auth.onAuthStateChange((event, session) => {
     const prevId = cloudUser?.id || null;
@@ -2744,7 +2965,12 @@ async function signInWithGoogle() {
     provider: "google",
     options: { redirectTo, queryParams: { prompt: "select_account" } }
   });
-  if (error) { console.error(error); toast("Gagal membuka Login Google: " + error.message); }
+  if (error) {
+    console.error(error);
+    const le = $("#loginErr");
+    if (le) { le.textContent = "Gagal membuka Login Google: " + error.message; le.hidden = false; }
+    toast("Gagal membuka Login Google: " + error.message);
+  }
 }
 
 async function signOutCloud(clearLocal = false) {
@@ -3185,44 +3411,53 @@ function showHome(filterTxt = "") {
   const totalLocked = allList.filter(p => p.locked).length;
   const totalActive = allList.filter(p => Object.keys(p.progress || {}).length > 0).length;
 
+  if ($("#navHome")) $("#navHome").classList.add("active");
+  if ($("#pageTitle")) $("#pageTitle").textContent = "Dashboard Proyek";
+  const avgReal = allList.length
+    ? allList.reduce((acc, p) => {
+        const prev = S; S = p;
+        const l = lastDataWeek();
+        const r = l >= 0 ? cumArr(w => realWeek(w), l + 1)[l] : 0;
+        S = prev;
+        return acc + r;
+      }, 0) / allList.length
+    : 0;
+  const lateCount = allList.filter(p => {
+    const prev = S; S = p;
+    const l = lastDataWeek();
+    if (l < 0) { S = prev; return false; }
+    const r = cumArr(w => realWeek(w), l + 1)[l];
+    const pl = cumArr(w => planWeek(w), l + 1)[l] || 0;
+    S = prev;
+    return (r - pl) < -0.005;
+  }).length;
+  const lo = getLocalOnlyProjects();
+
   $("#tab-home").innerHTML = `
-  ${(() => {
-    const cfg = getSupaConfig();
-    if (!cfg.configured) {
-      return `<div class="cloud-bar"><div><b>Mode Penyimpanan Lokal</b><br><span class="hint">Data hanya tersimpan di browser ini. Hubungkan Supabase + Login Google agar sinkron otomatis di PC kantor, HP, dan PC rumah.</span></div><button class="btn soft small" id="btnHomeCloudCfg">Hubungkan Cloud</button></div>`;
-    }
-    if (!cloudUser) {
-      return `<div class="cloud-bar"><div><b>Masuk untuk Sinkronisasi Cloud</b><br><span class="hint">Login dengan akun Google Anda agar semua proyek, progres, dan foto tersimpan aman dan terbuka di perangkat mana saja.</span></div><button class="auth-btn google" id="btnHomeGoogle">${GOOGLE_SVG}<span>Masuk dengan Google</span></button></div>`;
-    }
-    const lo = getLocalOnlyProjects();
-    if (lo.length) {
-      return `<div class="cloud-bar warn"><div><b>Ada ${lo.length} proyek lokal yang belum diunggah ke Cloud</b><br><span class="hint">Klik tombol di samping untuk menyimpan proyek lama beserta fotonya ke akun ${esc(cloudUser.email || "")}.</span></div><button class="btn primary small" id="btnHomeUploadLocal">Unggah ke Cloud</button></div>`;
-    }
-    return "";
-  })()}
+  ${lo.length ? `<div class="cloud-bar warn"><div><b>Ada ${lo.length} proyek lokal yang belum diunggah ke Cloud</b><br><span class="hint">Klik tombol di samping untuk menyimpan proyek lama beserta fotonya ke akun ${esc(cloudUser?.email || "")}.</span></div><button type="button" class="btn primary small" id="btnHomeUploadLocal">Unggah ke Cloud</button></div>` : ""}
   <div class="home-hero">
     <div>
-      <h1>Selamat datang di SatuProyek</h1>
-      <p>Kelola BOQ, Master Schedule, Progress &amp; Kurva S, Struktur Organisasi, serta Berita Acara PHO/FHO dalam satu tempat.</p>
+      <h1>Halo, ${esc(userDisplayName(cloudUser))}</h1>
+      <p>Pantau progres konstruksi, jadwal Kurva S, struktur organisasi, dan Berita Acara PHO/FHO dari satu dashboard.</p>
     </div>
-    <button class="btn primary" id="btnNew">+ Buat proyek baru</button>
+    <button type="button" class="btn primary" id="btnNew">+ Buat Proyek Baru</button>
   </div>
   ${allList.length ? `
   <div class="tiles">
-    <div class="tile"><div class="k">Total proyek</div><div class="v">${allList.length}</div><div class="hint">tersimpan di browser ini</div></div>
-    <div class="tile"><div class="k">Sudah berjalan</div><div class="v" style="color:var(--real)">${totalActive}</div><div class="hint">memiliki input progress</div></div>
-    <div class="tile"><div class="k">Jadwal terkunci</div><div class="v" style="color:var(--good)">${totalLocked}</div><div class="hint">master schedule aktif</div></div>
-    <div class="tile"><div class="k">Total item BOQ</div><div class="v" style="color:var(--accent)">${totalItems}</div><div class="hint">lintas semua proyek</div></div>
+    <div class="tile"><div class="k">Total Proyek</div><div class="v">${allList.length}</div><div class="hint">tersinkron di Cloud</div></div>
+    <div class="tile"><div class="k">Rata-rata Progress</div><div class="v" style="color:var(--accent)">${fmt(avgReal, 1)}<small>%</small></div><div class="hint">${totalActive} proyek berjalan</div></div>
+    <div class="tile"><div class="k">Perlu Perhatian</div><div class="v" style="color:${lateCount ? "var(--bad)" : "var(--good)"}">${lateCount}</div><div class="hint">deviasi minus (&lt; rencana)</div></div>
+    <div class="tile"><div class="k">Jadwal Terkunci</div><div class="v" style="color:var(--good)">${totalLocked}</div><div class="hint">${totalItems} total item BOQ</div></div>
   </div>` : ""}
   <div class="toolbar">
-    <h2 style="margin:0;font-size:17px">Daftar Proyek</h2>
-    ${allList.length > 2 ? `<input class="search-in" id="homeSearch" type="search" placeholder="Cari judul, SPK, kontraktor..." value="${esc(filterTxt)}">` : ""}
+    <h2 style="margin:0;font-size:16.5px">Daftar Proyek</h2>
+    ${allList.length > 1 ? `<input class="search-in" id="homeSearch" type="search" placeholder="Cari judul, SPK/PO, kontraktor..." value="${esc(filterTxt)}">` : ""}
   </div>
-  <div class="plist">${list.map(cardProject).join("") || `<div class="card empty">${q ? "Tidak ada proyek yang cocok dengan pencarian." : "Belum ada proyek. Klik “+ Buat proyek baru” untuk memulai."}</div>`}</div>
+  <div class="plist">${list.map(cardProject).join("") || `<div class="card empty">${q ? "Tidak ada proyek yang cocok dengan pencarian." : "Belum ada proyek. Klik “+ Buat Proyek Baru” untuk memulai."}</div>`}</div>
   <div class="card">
     <h2>Backup &amp; Pemulihan Data</h2>
-    <p class="sub">Data tersimpan otomatis di browser perangkat ini (termasuk kompatibel dengan file backup Kurva S versi sebelumnya). Buat backup berkala untuk keamanan atau pindah perangkat.</p>
-    <div class="row"><button class="btn soft" id="btnBackup">Download backup semua proyek</button><button class="btn" id="btnRestore">Pulihkan dari file backup</button><input type="file" id="fileRestore" accept=".json,application/json" hidden></div>
+    <p class="sub">Data tersimpan otomatis di Supabase Cloud pada akun Google Anda. Unduh backup JSON berkala sebagai arsip tambahan atau untuk migrasi data.</p>
+    <div class="row"><button type="button" class="btn soft" id="btnBackup">Download backup semua proyek</button><button type="button" class="btn" id="btnRestore">Pulihkan dari file backup</button><input type="file" id="fileRestore" accept=".json,application/json" hidden></div>
   </div>`;
   if ($("#btnHomeCloudCfg")) $("#btnHomeCloudCfg").onclick = openCloudConfigModal;
   if ($("#btnHomeGoogle")) $("#btnHomeGoogle").onclick = signInWithGoogle;
@@ -3233,7 +3468,7 @@ function showHome(filterTxt = "") {
     showHome(val);
     const si = $("#homeSearch"); if (si) { si.focus(); si.setSelectionRange(pos, pos); }
   };
-  $$("[data-open]").forEach(b => b.onclick = () => openProject(b.dataset.open));
+  $$("[data-open]").forEach(b => b.onclick = () => openProject(b.dataset.open, b.dataset.otab));
   $$("[data-del]").forEach(b => b.onclick = () => confirmBtn(b, "Yakin hapus? Klik lagi", () => { const target = DB.projects[b.dataset.del]; if (!target) return; fotoIds(target).forEach(id => idb.del(id).catch(() => {})); delete DB.projects[target.id]; persist(); deleteCloudProject(target); showHome(filterTxt); toast("Proyek dihapus"); }));
   $("#btnBackup").onclick = async () => {
     const foto = {}; for (const p of Object.values(DB.projects)) for (const id of fotoIds(p)) foto[id] = await getPhoto(id).catch(() => null);
@@ -3271,11 +3506,20 @@ function cardProject(p) {
     <div class="bar" title="Rencana (biru lembut) vs realisasi (terracotta)"><i style="width:${Math.min(100, plan)}%;background:var(--plan-soft)"></i><i style="width:${Math.min(100, real)}%;background:var(--real);height:4px;top:2px"></i></div>
     <div class="row" style="justify-content:space-between;margin-top:2px">
       ${last >= 0 ? `<span class="pill ${Math.abs(d) < 0.005 ? "neutral" : d > 0 ? "good" : "bad"}">Deviasi ${Math.abs(d) < 0.005 ? fmt(0) : (d > 0 ? "+" : "") + fmt(d)}%</span>` : `<span class="hint">Diubah ${new Date(p.updated).toLocaleDateString("id-ID")}</span>`}
-      <div class="row"><button class="btn small danger" data-del="${p.id}">Hapus</button><button class="btn small primary" data-open="${p.id}">Buka</button></div>
+      <div class="row"><button type="button" class="btn small danger" data-del="${p.id}">Hapus</button><button type="button" class="btn small primary" data-open="${p.id}">Buka</button></div>
+    </div>
+    <div class="pcard-quick">
+      <button type="button" class="btn small" data-open="${p.id}" data-otab="progress">Progress &amp; Kurva S</button>
+      <button type="button" class="btn small" data-open="${p.id}" data-otab="org">Organisasi</button>
+      <button type="button" class="btn small" data-open="${p.id}" data-otab="ba">Berita Acara</button>
     </div></div>`;
 }
-function openProject(id) { S = DB.projects[id]; save(); setTab(S.ui.tab || "proyek"); window.scrollTo(0, 0); }
-$("#btnHome").onclick = () => showHome();
+function openProject(id, targetTab) { S = DB.projects[id]; save(); setTab(targetTab || S.ui.tab || "proyek"); window.scrollTo(0, 0); }
+$("#btnHome").onclick = () => { closeSidebar(); showHome(); };
+if ($("#navHome")) $("#navHome").onclick = () => { closeSidebar(); showHome(); };
+if ($("#btnMenu")) $("#btnMenu").onclick = openSidebar;
+if ($("#btnSbClose")) $("#btnSbClose").onclick = closeSidebar;
+if ($("#sbBackdrop")) $("#sbBackdrop").onclick = closeSidebar;
 
 /* ================= Install Web App (PWA) ================= */
 let deferredInstallPrompt = null;
@@ -3285,12 +3529,11 @@ const isStandaloneApp = () =>
 const isIOS = () => /iPad|iPhone|iPod/.test(navigator.userAgent) && !window.MSStream;
 
 function updateInstallUI() {
-  const btn = $("#btnInstall");
-  if (!btn) return;
-  // Sembunyikan jika sudah dibuka sebagai aplikasi ter-install
-  if (isStandaloneApp()) { btn.hidden = true; return; }
-  // Tampilkan tombol jika browser mendukung beforeinstallprompt ATAU pada perangkat iOS/Safari/mobile
-  btn.hidden = false;
+  const standalone = isStandaloneApp();
+  ["#btnInstall", "#btnInstallGate"].forEach(sel => {
+    const b = $(sel);
+    if (b) b.hidden = standalone;
+  });
 }
 
 function openInstallGuide() {
@@ -3326,7 +3569,7 @@ function initInstallPWA() {
     toast("SatuProyek berhasil di-install!");
   });
 
-  btn.onclick = async () => {
+  const doInstall = async () => {
     if (deferredInstallPrompt) {
       try {
         deferredInstallPrompt.prompt();
@@ -3341,12 +3584,17 @@ function initInstallPWA() {
       openInstallGuide();
     }
   };
+  btn.onclick = doInstall;
+  const gbtn = $("#btnInstallGate");
+  if (gbtn) gbtn.onclick = doInstall;
 }
 
 /* ================= Mulai ================= */
 loadDB();
 showHome();
+if ($("#btnGateGoogle")) $("#btnGateGoogle").onclick = signInWithGoogle;
 initCloud();
+initInstallPWA();
 // PWA: bisa di-install & jalan offline; minta browser tidak menghapus data proyek saat memori HP penuh
 if ("serviceWorker" in navigator) navigator.serviceWorker.register("sw.js").catch(() => {});
 navigator.storage?.persist?.();
