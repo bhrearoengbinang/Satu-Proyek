@@ -278,19 +278,66 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 .foto input{flex:1;min-width:0;border:1px solid var(--line);border-radius:6px;padding:4px 7px;font-size:12px;background:#fff}
 
 /* Dashboard / Beranda */
-.home-hero{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px 24px;display:flex;flex-wrap:wrap;gap:14px;align-items:center;justify-content:space-between;box-shadow:var(--sh-sm)}
-.home-hero h1{margin:0;font-size:20px;font-weight:700;letter-spacing:-.02em;color:var(--ink)}
-.home-hero p{margin:3px 0 0;color:var(--ink-2);font-size:13.5px}
-.search-in{border:1px solid var(--line);border-radius:999px;padding:7px 14px;background:#fff;min-width:230px;font-size:13px}
-.plist{display:grid;grid-template-columns:repeat(auto-fill,minmax(330px,1fr));gap:14px}
-.pcard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);padding:18px;display:flex;flex-direction:column;gap:10px;min-width:0;box-shadow:var(--sh-sm);transition:transform .14s,box-shadow .14s,border-color .14s}
-.pcard:hover{transform:translateY(-2px);box-shadow:var(--sh-md);border-color:#D4D4D8}
-.pcard h3{margin:0;font-size:14.5px;font-weight:700;line-height:1.35;color:var(--ink);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.pcard .meta{font-size:12.5px;color:var(--ink-2);line-height:1.5}
-.bar{position:relative;height:8px;background:var(--line-2);border-radius:999px;overflow:hidden}
+.home-hero{position:relative;overflow:hidden;background:radial-gradient(620px 260px at 92% -10%,rgba(59,130,246,.28),transparent 65%),radial-gradient(420px 220px at 8% 120%,rgba(244,114,48,.16),transparent 65%),linear-gradient(135deg,#18181B 0%,#27272A 100%);border:1px solid #27272A;border-radius:var(--r-lg);padding:32px 34px;display:flex;flex-wrap:wrap;gap:20px;align-items:center;justify-content:space-between;box-shadow:0 12px 28px rgba(24,24,27,.14);color:#fff}
+.home-hero::after{content:"";position:absolute;right:190px;bottom:-8px;width:280px;height:120px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 280 120' fill='none'%3E%3Cpath d='M0 108 C 70 108, 120 74, 175 44 C 215 22, 245 14, 280 12' stroke='%2393C5FD' stroke-width='2.5' stroke-opacity='.22'/%3E%3Cpath d='M0 112 C 80 112, 130 88, 190 54 C 228 32, 255 20, 280 18' stroke='%23FDBA74' stroke-width='2.5' stroke-opacity='.25' stroke-dasharray='5 5'/%3E%3C/svg%3E") no-repeat center/contain;pointer-events:none}
+.home-hero>div{position:relative;z-index:1;max-width:600px}
+.home-hero .hero-id{display:flex;align-items:center;gap:18px;max-width:660px}
+.home-hero .hero-logo{flex:none;width:58px;height:58px;border-radius:14px;background:rgba(255,255,255,.1);border:1px solid rgba(255,255,255,.18);display:grid;place-items:center;overflow:hidden;font:800 24px var(--f-sans);color:#fff;cursor:pointer;padding:0}
+.home-hero .hero-logo img{width:100%;height:100%;object-fit:cover;background:#fff}
+.home-hero .hero-kicker{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:#93C5FD;background:rgba(59,130,246,.14);border:1px solid rgba(147,197,253,.24);border-radius:999px;padding:3px 10px;margin-bottom:10px;cursor:pointer}
+.home-hero .hero-kicker:hover{background:rgba(59,130,246,.24)}
+.home-hero h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.03em;line-height:1.15;color:#FFFFFF}
+.home-hero p{margin:8px 0 0;color:#D4D4D8;font-size:14.5px;line-height:1.5}
+.home-hero .btn.primary{position:relative;z-index:1;padding:12px 22px;font-size:14px;font-weight:700;border-radius:10px;box-shadow:0 6px 18px rgba(59,130,246,.38)}
+@media (max-width:960px){.home-hero{padding:24px 22px}.home-hero h1{font-size:23px}.home-hero::after{display:none}}
+.search-in{border:1px solid var(--line);border-radius:10px;padding:8px 12px 8px 34px;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='15' height='15' viewBox='0 0 24 24' fill='none' stroke='%2371717A' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Ccircle cx='11' cy='11' r='8'/%3E%3Cpath d='m21 21-4.3-4.3'/%3E%3C/svg%3E") no-repeat 11px center;min-width:260px;font-size:13px;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.search-in:focus{outline:none;border-color:var(--accent);box-shadow:0 0 0 3px var(--accent-soft)}
+.plist-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);box-shadow:var(--sh-sm);overflow:hidden}
+.plist-head{display:grid;grid-template-columns:minmax(0,1fr) 230px 136px 128px;gap:18px;padding:10px 20px 10px 24px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3)}
+.plist{display:flex;flex-direction:column}
+.pcard{position:relative;display:grid;grid-template-columns:minmax(0,1fr) 230px 136px 128px;gap:18px;align-items:center;padding:16px 20px 16px 24px;background:var(--surface);border-bottom:1px solid var(--line-2);transition:background .12s;min-width:0}
+.pcard:last-child{border-bottom:0}
+.pcard::before{content:"";position:absolute;left:0;top:12px;bottom:12px;width:4px;border-radius:0 4px 4px 0;background:#D4D4D8}
+.pcard.is-good::before{background:var(--good)}
+.pcard.is-bad::before{background:var(--bad)}
+.pcard.is-neutral::before{background:var(--accent)}
+.pcard:hover{background:#F8FAFC}
+.pcard-main{min-width:0;display:flex;flex-direction:column;gap:6px}
+.pcard-title{margin:0;padding:5px 10px;border:0;border-left:3px solid #18181B;background:#F4F4F5;border-radius:0 7px 7px 0;text-align:left;cursor:pointer;font:800 16.5px/1.3 var(--f-sans);letter-spacing:-.02em;color:#09090B;transition:background .12s,border-color .12s,color .12s;align-self:flex-start}
+.pcard-title:hover{background:var(--accent-soft);border-left-color:var(--accent);color:var(--accent-hover)}
+.pcard-title:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:4px}
+.pcard-loc{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:12.5px;font-weight:600;color:#27272A;background:#fff;border:1px solid #E4E4E7;border-radius:6px;padding:2px 8px;line-height:1.35}
+.pcard-loc svg{flex-shrink:0;color:var(--accent)}
+.pcard-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.pcard-org{font-weight:600;color:#3F3F46}
+.pcard-code{font:500 11.5px var(--f-mono);color:var(--ink-2);background:var(--line-2);border:1px solid var(--line);border-radius:5px;padding:1px 6px}
+.pcard-quick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;margin-top:2px}
+.qlink{border:0;background:none;padding:2px 0;cursor:pointer;font:500 12px var(--f-sans);color:var(--ink-3);display:inline-flex;align-items:center;gap:4px;transition:color .12s}
+.qlink:hover{color:var(--accent-hover);text-decoration:underline;text-underline-offset:3px}
+.qlink:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:3px}
+.qsep{color:#D4D4D8;font-size:11px;user-select:none}
+.pcard-prog{display:flex;flex-direction:column;gap:6px;min-width:0}
+.pcard-prog .stat{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--ink-2);font-variant-numeric:tabular-nums}
+.pcard-prog .pct{font-size:15px;font-weight:700;color:#09090B;letter-spacing:-.01em}
+.bar{position:relative;height:7px;background:#E4E4E7;border-radius:999px;overflow:visible}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
-.pcard .stat{display:flex;justify-content:space-between;font:12px var(--f-mono);font-variant-numeric:tabular-nums;color:var(--ink-2)}
-.pcard-quick{display:flex;gap:6px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--line-2);margin-top:2px}
+.bar .bar-plan-tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1D4ED8;border-radius:2px;transform:translateX(-1px)}
+.pcard-prog .sub{font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:6px}
+.pcard-status{display:flex;flex-direction:column;align-items:flex-start;gap:4px}
+.pcard-sync{font-size:11.5px;color:var(--ink-3);display:inline-flex;align-items:center;gap:5px}
+.pcard-sync i{width:6px;height:6px;border-radius:50%;display:inline-block;background:var(--good)}
+.pcard-sync.local i{background:var(--warn)}
+.pcard-actions{display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.btn-ghost-del{border:1px solid transparent;background:transparent;color:var(--ink-3);padding:5px 8px;border-radius:6px;font:500 12px var(--f-sans);cursor:pointer;transition:all .12s;white-space:nowrap}
+.btn-ghost-del:hover{color:var(--bad);background:var(--bad-soft);border-color:#FECACA}
+.btn-ghost-del.arm{color:#fff;background:var(--bad);border-color:var(--bad)}
+@media (max-width:960px){
+  .plist-head{display:none}
+  .pcard{grid-template-columns:1fr;gap:12px;padding:16px 16px 16px 20px}
+  .pcard-status{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+  .pcard-actions{justify-content:flex-end;border-top:1px solid var(--line-2);padding-top:10px}
+  .search-in{min-width:0;width:100%}
+}
 
 /* Struktur Organisasi Tree */
 .org-scroll{overflow:auto;padding:24px 16px;background:var(--surface-2);border:1px solid var(--line);border-radius:var(--r-md);text-align:center}
@@ -2872,7 +2919,7 @@ async function pdfBA(kind) {
 const CMETA_KEY = "satuproyek.cloudMeta.v1";
 const GOOGLE_SVG = `<svg width="15" height="15" viewBox="0 0 24 24" aria-hidden="true"><path fill="#4285F4" d="M23.5 12.27c0-.85-.08-1.68-.22-2.48H12v4.69h6.46a5.52 5.52 0 0 1-2.4 3.62v3h3.88c2.27-2.09 3.56-5.17 3.56-8.83z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.94-2.91l-3.88-3c-1.07.72-2.45 1.16-4.06 1.16-3.12 0-5.77-2.11-6.72-4.96H1.28v3.09A12 12 0 0 0 12 24z"/><path fill="#FBBC05" d="M5.28 14.29A7.21 7.21 0 0 1 4.9 12c0-.8.14-1.57.38-2.29V6.62H1.28A12 12 0 0 0 0 12c0 1.94.46 3.77 1.28 5.38l4-3.09z"/><path fill="#EA4335" d="M12 4.75c1.76 0 3.34.61 4.58 1.8l3.44-3.44C17.95 1.19 15.24 0 12 0A12 12 0 0 0 1.28 6.62l4 3.09C6.23 6.86 8.88 4.75 12 4.75z"/></svg>`;
 
-let cloudMeta = { syncedIds: [], deletedIds: [], pendingPhotoIds: [], overrideUrl: "", overrideKey: "", lastSync: 0 };
+let cloudMeta = { syncedIds: [], deletedIds: [], pendingPhotoIds: [], overrideUrl: "", overrideKey: "", lastSync: 0, companyName: "", companyLogo: "" };
 function loadCloudMeta() {
   try {
     const r = localStorage.getItem(CMETA_KEY);
@@ -2919,12 +2966,23 @@ function setSyncState(st, msg = "") {
   syncState = st; syncMsg = msg;
   renderAuthHeader();
 }
-function userInitials(u) {
-  const nm = cleanTxt(u?.user_metadata?.full_name || u?.user_metadata?.name || u?.email || "U");
-  return nm.slice(0, 1).toUpperCase();
-}
 function userDisplayName(u) {
-  return cleanTxt(u?.user_metadata?.full_name || u?.user_metadata?.name || u?.email?.split("@")[0] || "Akun Google");
+  return cleanTxt(cloudMeta.companyName || u?.user_metadata?.full_name || u?.user_metadata?.name || u?.email?.split("@")[0] || "Kontraktor");
+}
+function userInitials(u) {
+  const nm = userDisplayName(u).replace(/^(pt|cv|ud|fa)\.?\s+/i, "").trim() || userDisplayName(u);
+  return (nm || "K").slice(0, 1).toUpperCase();
+}
+function userAvatar(u) {
+  return cloudMeta.companyLogo || u?.user_metadata?.avatar_url || u?.user_metadata?.picture || "";
+}
+// Kecilkan logo perusahaan ke maks 256px PNG (jaga transparansi) agar ringan di localStorage.
+function shrinkLogo(file) {
+  return new Promise((res, rej) => {
+    const img = new Image(), u = URL.createObjectURL(file);
+    img.onload = () => { const k = Math.min(1, 256 / Math.max(img.width, img.height)), c = document.createElement("canvas"); c.width = Math.round(img.width * k); c.height = Math.round(img.height * k); c.getContext("2d").drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u); res(c.toDataURL("image/png")); };
+    img.onerror = () => { URL.revokeObjectURL(u); rej(new Error("File bukan gambar")); }; img.src = u;
+  });
 }
 function updateGateVisibility() {
   const gate = $("#loginGate"), shell = $("#appShell");
@@ -2947,9 +3005,9 @@ function renderAuthHeader() {
   const st = syncLabel();
   if (dot) dot.className = `sync-dot ${st.cls}`;
   if (txt) txt.textContent = syncMsg && syncState === "error" ? "Gagal sinkron" : st.text;
-  const av = cloudUser.user_metadata?.avatar_url || cloudUser.user_metadata?.picture || "";
+  const av = userAvatar(cloudUser);
   const avHTML = av ? `<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">` : esc(userInitials(cloudUser));
-  slot.innerHTML = `<button type="button" class="sb-user" id="btnAuthMenu" title="${esc(cloudUser.email || "")} · Klik untuk akun & sinkronisasi"><span class="av">${avHTML}</span><span class="sb-user-info"><b>${esc(userDisplayName(cloudUser))}</b><small>${esc(cloudUser.email || "")}</small></span></button>`;
+  slot.innerHTML = `<button type="button" class="sb-user" id="btnAuthMenu" title="${esc(cloudUser.email || "")} · Klik untuk profil PT & sinkronisasi"><span class="av">${avHTML}</span><span class="sb-user-info"><b>${esc(userDisplayName(cloudUser))}</b><small>${esc(cloudUser.email || "")}</small></span></button>`;
   $("#btnAuthMenu").onclick = () => { closeSidebar(); openAccountModal(); };
 }
 
@@ -3352,19 +3410,32 @@ async function pullCloudProjects(silent = false) {
 function openAccountModal() {
   const st = syncLabel();
   const localOnly = getLocalOnlyProjects();
-  const av = cloudUser?.user_metadata?.avatar_url || cloudUser?.user_metadata?.picture || "";
-  const avHTML = av ? `<img src="${esc(av)}" alt="" referrerpolicy="no-referrer">` : esc(userInitials(cloudUser));
+  let draftLogo = cloudMeta.companyLogo || "";
+  const avHTML = () => {
+    const src = draftLogo || cloudUser?.user_metadata?.avatar_url || cloudUser?.user_metadata?.picture || "";
+    return src ? `<img src="${esc(src)}" alt="" referrerpolicy="no-referrer">` : esc(userInitials(cloudUser));
+  };
   const lastTxt = cloudMeta.lastSync ? new Date(cloudMeta.lastSync).toLocaleString("id-ID") : "Belum pernah";
   const bg = document.createElement("div"); bg.className = "modal-bg";
   bg.innerHTML = `<div class="modal sm">
-    <div class="toolbar"><h3>Akun &amp; Sinkronisasi Cloud</h3><button class="btn small" data-x>Tutup</button></div>
+    <div class="toolbar"><h3>Profil Kontraktor &amp; Cloud</h3><button class="btn small" data-x>Tutup</button></div>
     <div class="cloud-acct">
-      <div class="av-lg">${avHTML}</div>
+      <div class="av-lg" id="mCoAv">${avHTML()}</div>
       <div style="min-width:0;flex:1">
         <div style="font-weight:700;overflow:hidden;text-overflow:ellipsis">${esc(userDisplayName(cloudUser))}</div>
         <div class="hint" style="overflow:hidden;text-overflow:ellipsis">${esc(cloudUser?.email || "")}</div>
         <div style="margin-top:4px"><span class="pill ${st.cls === "synced" ? "good" : st.cls === "error" ? "bad" : st.cls === "offline" ? "warn" : "info"}">${esc(st.text)}</span></div>
       </div>
+    </div>
+    <div style="display:flex;flex-direction:column;gap:8px;padding:12px;background:var(--surface-2);border:1px solid var(--line);border-radius:10px">
+      <div style="font-size:12px;font-weight:700;color:var(--ink)">Identitas Kontraktor</div>
+      <label class="f">Nama Perusahaan / PT<input id="mCoName" value="${esc(cloudMeta.companyName || "")}" placeholder="mis. PT. Bumi Mandiri Construction"></label>
+      <div class="row" style="gap:8px">
+        <button type="button" class="btn small" id="mCoLogoBtn">Unggah logo perusahaan</button>
+        <button type="button" class="btn small" id="mCoLogoDel" ${draftLogo ? "" : "hidden"}>Hapus logo</button>
+        <input type="file" id="mCoLogoFile" accept="image/*" hidden>
+      </div>
+      <div class="row" style="justify-content:flex-end"><button type="button" class="btn primary small" id="mSaveIdentity">Simpan profil</button></div>
     </div>
     <div class="hint">Terakhir sinkron: <b>${esc(lastTxt)}</b><br>Proyek di Cloud: <b>${cloudMeta.syncedIds.length}</b> · Menunggu unggah foto: <b>${cloudMeta.pendingPhotoIds.length}</b>${syncMsg && syncState === "error" ? `<br><span style="color:var(--bad)">Detail: ${esc(syncMsg)}</span>` : ""}</div>
     <div class="row">
@@ -3380,6 +3451,23 @@ function openAccountModal() {
   </div>`;
   document.body.appendChild(bg);
   bg.onclick = e => { if (e.target === bg || e.target.dataset.x !== undefined) bg.remove(); };
+  $("#mCoLogoBtn", bg).onclick = () => $("#mCoLogoFile", bg).click();
+  $("#mCoLogoFile", bg).onchange = async e => {
+    const f = e.target.files[0]; e.target.value = ""; if (!f) return;
+    try { draftLogo = await shrinkLogo(f); $("#mCoAv", bg).innerHTML = avHTML(); $("#mCoLogoDel", bg).hidden = false; }
+    catch (err) { toast("File logo bukan gambar yang valid"); }
+  };
+  $("#mCoLogoDel", bg).onclick = () => { draftLogo = ""; $("#mCoAv", bg).innerHTML = avHTML(); $("#mCoLogoDel", bg).hidden = true; };
+  $("#mSaveIdentity", bg).onclick = () => {
+    // shortcut: profil PT & logo tersimpan di localStorage browser ini; jika perlu sinkron antar perangkat, pindahkan ke tabel/bucket profiles Supabase
+    cloudMeta.companyName = cleanTxt($("#mCoName", bg).value);
+    cloudMeta.companyLogo = draftLogo;
+    saveCloudMeta();
+    renderAuthHeader();
+    if (!$("#tab-home").hidden) showHome($("#homeSearch")?.value || "");
+    bg.remove();
+    toast("Identitas kontraktor disimpan");
+  };
   $("#mSyncNow", bg).onclick = async () => { bg.remove(); await pullCloudProjects(false); };
   if ($("#mUploadLocal", bg)) $("#mUploadLocal", bg).onclick = async () => { bg.remove(); await uploadLocalProjectsToCloud(localOnly); };
   $("#mLogoutKeep", bg).onclick = () => { bg.remove(); signOutCloud(false); };
@@ -3446,7 +3534,6 @@ function showHome(filterTxt = "") {
   const q = filterTxt.trim().toLowerCase();
   const list = q ? allList.filter(p => [p.project.judul, p.project.kontraktor, p.project.spk, p.project.lokasi].join(" ").toLowerCase().includes(q)) : allList;
   const totalItems = allList.reduce((a, p) => a + p.items.filter(i => i.type === "item").length, 0);
-  const totalLocked = allList.filter(p => p.locked).length;
   const totalActive = allList.filter(p => Object.keys(p.progress || {}).length > 0).length;
 
   if ($("#navHome")) $("#navHome").classList.add("active");
@@ -3470,33 +3557,43 @@ function showHome(filterTxt = "") {
     return (r - pl) < -0.005;
   }).length;
   const lo = getLocalOnlyProjects();
+  const heroAv = userAvatar(cloudUser);
+  const heroAvHTML = heroAv ? `<img src="${esc(heroAv)}" alt="" referrerpolicy="no-referrer">` : esc(userInitials(cloudUser));
 
   $("#tab-home").innerHTML = `
   ${lo.length ? `<div class="cloud-bar warn"><div><b>Ada ${lo.length} proyek lokal yang belum diunggah ke Cloud</b><br><span class="hint">Klik tombol di samping untuk menyimpan proyek lama beserta fotonya ke akun ${esc(cloudUser?.email || "")}.</span></div><button type="button" class="btn primary small" id="btnHomeUploadLocal">Unggah ke Cloud</button></div>` : ""}
   <div class="home-hero">
-    <div>
-      <h1>Halo, ${esc(userDisplayName(cloudUser))}</h1>
-      <p>Pantau progres konstruksi, jadwal Kurva S, struktur organisasi, dan Berita Acara PHO/FHO dari satu dashboard.</p>
+    <div class="hero-id">
+      <button type="button" class="hero-logo" id="btnHeroLogo" title="Atur nama PT & logo perusahaan">${heroAvHTML}</button>
+      <div>
+        <button type="button" class="hero-kicker" id="btnHeroProfile" title="Ubah nama PT & logo perusahaan">${cloudMeta.companyName ? "Profil Kontraktor ✎" : "Atur Profil PT &amp; Logo ✎"}</button>
+        <h1>Halo, ${esc(userDisplayName(cloudUser))}</h1>
+        <p>Pantau progres konstruksi, jadwal Kurva S, struktur organisasi, dan Berita Acara PHO/FHO dari satu dashboard.</p>
+      </div>
     </div>
     <button type="button" class="btn primary" id="btnNew">+ Buat Proyek Baru</button>
   </div>
   ${allList.length ? `
   <div class="tiles">
-    <div class="tile"><div class="k">Total Proyek</div><div class="v">${allList.length}</div><div class="hint">tersinkron di Cloud</div></div>
+    <div class="tile"><div class="k">Total Proyek</div><div class="v">${allList.length}</div><div class="hint">${totalItems} total item BOQ</div></div>
     <div class="tile"><div class="k">Rata-rata Progress</div><div class="v" style="color:var(--accent)">${fmt(avgReal, 1)}<small>%</small></div><div class="hint">${totalActive} proyek berjalan</div></div>
     <div class="tile"><div class="k">Perlu Perhatian</div><div class="v" style="color:${lateCount ? "var(--bad)" : "var(--good)"}">${lateCount}</div><div class="hint">deviasi minus (&lt; rencana)</div></div>
-    <div class="tile"><div class="k">Jadwal Terkunci</div><div class="v" style="color:var(--good)">${totalLocked}</div><div class="hint">${totalItems} total item BOQ</div></div>
   </div>` : ""}
   <div class="toolbar">
-    <h2 style="margin:0;font-size:16.5px">Daftar Proyek</h2>
+    <h2 style="margin:0;font-size:17px;font-weight:700;color:#09090B">Daftar Proyek <span style="color:var(--ink-3);font-weight:500;font-size:14px">(${list.length})</span></h2>
     ${allList.length > 1 ? `<input class="search-in" id="homeSearch" type="search" placeholder="Cari judul, SPK/PO, kontraktor..." value="${esc(filterTxt)}">` : ""}
   </div>
-  <div class="plist">${list.map(cardProject).join("") || `<div class="card empty">${q ? "Tidak ada proyek yang cocok dengan pencarian." : "Belum ada proyek. Klik “+ Buat Proyek Baru” untuk memulai."}</div>`}</div>
+  ${list.length ? `<div class="plist-wrap">
+    <div class="plist-head"><span>Proyek</span><span>Progress</span><span>Status</span><span style="text-align:right">Aksi</span></div>
+    <div class="plist">${list.map(cardProject).join("")}</div>
+  </div>` : `<div class="card empty">${q ? "Tidak ada proyek yang cocok dengan pencarian." : "Belum ada proyek. Klik “+ Buat Proyek Baru” untuk memulai."}</div>`}
   <div class="card">
     <h2>Backup &amp; Pemulihan Data</h2>
     <p class="sub">Data tersimpan otomatis di Supabase Cloud pada akun Google Anda. Unduh backup JSON berkala sebagai arsip tambahan atau untuk migrasi data.</p>
     <div class="row"><button type="button" class="btn soft" id="btnBackup">Download backup semua proyek</button><button type="button" class="btn" id="btnRestore">Pulihkan dari file backup</button><input type="file" id="fileRestore" accept=".json,application/json" hidden></div>
   </div>`;
+  if ($("#btnHeroLogo")) $("#btnHeroLogo").onclick = openAccountModal;
+  if ($("#btnHeroProfile")) $("#btnHeroProfile").onclick = openAccountModal;
   if ($("#btnHomeCloudCfg")) $("#btnHomeCloudCfg").onclick = openCloudConfigModal;
   if ($("#btnHomeGoogle")) $("#btnHomeGoogle").onclick = signInWithGoogle;
   if ($("#btnHomeUploadLocal")) $("#btnHomeUploadLocal").onclick = () => uploadLocalProjectsToCloud();
@@ -3507,7 +3604,7 @@ function showHome(filterTxt = "") {
     const si = $("#homeSearch"); if (si) { si.focus(); si.setSelectionRange(pos, pos); }
   };
   $$("[data-open]").forEach(b => b.onclick = () => openProject(b.dataset.open, b.dataset.otab));
-  $$("[data-del]").forEach(b => b.onclick = () => confirmBtn(b, "Yakin hapus? Klik lagi", () => { const target = DB.projects[b.dataset.del]; if (!target) return; fotoIds(target).forEach(id => idb.del(id).catch(() => {})); delete DB.projects[target.id]; persist(); deleteCloudProject(target); showHome(filterTxt); toast("Proyek dihapus"); }));
+  $$("[data-del]").forEach(b => b.onclick = () => confirmBtn(b, "Yakin?", () => { const target = DB.projects[b.dataset.del]; if (!target) return; fotoIds(target).forEach(id => idb.del(id).catch(() => {})); delete DB.projects[target.id]; persist(); deleteCloudProject(target); showHome(filterTxt); toast("Proyek dihapus"); }));
   $("#btnBackup").onclick = async () => {
     const foto = {}; for (const p of Object.values(DB.projects)) for (const id of fotoIds(p)) foto[id] = await getPhoto(id).catch(() => null);
     download(`Backup SatuProyek ${iso(new Date())}.json`, new Blob([JSON.stringify({ ...DB, foto })], { type: "application/json" }));
@@ -3536,21 +3633,54 @@ function cardProject(p) {
   const real = last >= 0 ? cumArr(w => realWeek(w), n + 1)[n] : 0, plan = cumArr(w => planWeek(w), n + 1)[n] || 0, d = real - plan;
   S = prev;
   const P = p.project;
+  const nItem = p.items.filter(i => i.type === "item").length;
   const nOrg = (p.org || []).length;
-  return `<div class="pcard">
-    <h3>${esc(cleanTxt(P.judul) || "(tanpa judul)")}</h3>
-    <div class="meta">${esc(P.kontraktor || "—")}${P.spk ? " · " + esc(P.spk) : ""}<br>${p.items.filter(i => i.type === "item").length} item · ${N} minggu${nOrg ? ` · ${nOrg} org` : ""}${p.locked ? " · terkunci" : ""}${cloudUser ? (cloudMeta.syncedIds.includes(p.id) ? ` · <span style="color:var(--good)">Cloud</span>` : ` · <span style="color:var(--warn)">Lokal</span>`) : ""}</div>
-    <div class="stat"><span>${last >= 0 ? `Minggu ${roman(last + 1)}` : "Belum ada progress"}</span><span>${last >= 0 ? `${fmt(real)}% / renc. ${fmt(plan)}%` : ""}</span></div>
-    <div class="bar" title="Rencana (biru lembut) vs realisasi (terracotta)"><i style="width:${Math.min(100, plan)}%;background:var(--plan-soft)"></i><i style="width:${Math.min(100, real)}%;background:var(--real);height:4px;top:2px"></i></div>
-    <div class="row" style="justify-content:space-between;margin-top:2px">
-      ${last >= 0 ? `<span class="pill ${Math.abs(d) < 0.005 ? "neutral" : d > 0 ? "good" : "bad"}">Deviasi ${Math.abs(d) < 0.005 ? fmt(0) : (d > 0 ? "+" : "") + fmt(d)}%</span>` : `<span class="hint">Diubah ${new Date(p.updated).toLocaleDateString("id-ID")}</span>`}
-      <div class="row"><button type="button" class="btn small danger" data-del="${p.id}">Hapus</button><button type="button" class="btn small primary" data-open="${p.id}">Buka</button></div>
+  const isNeutral = Math.abs(d) < 0.005;
+  const tone = last < 0 ? "idle" : isNeutral ? "neutral" : d > 0 ? "good" : "bad";
+  const isSynced = cloudMeta.syncedIds.includes(p.id);
+  const devTxt = `Deviasi ${isNeutral ? fmt(0) : (d > 0 ? "+" : "") + fmt(d)}%`;
+  const stats = [`${nItem} item`, `${N} minggu`, nOrg ? `${nOrg} org` : ""].filter(Boolean).join(" · ");
+  return `<div class="pcard is-${tone}">
+    <div class="pcard-main">
+      <button type="button" class="pcard-title" data-open="${p.id}">${esc(cleanTxt(P.judul) || "(tanpa judul)")}</button>
+      ${cleanTxt(P.lokasi) ? `<div class="pcard-loc" title="Lokasi proyek"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(cleanTxt(P.lokasi))}</span></div>` : ""}
+      <div class="pcard-meta">
+        <span class="pcard-org">${esc(P.kontraktor || "—")}</span>
+        ${P.spk ? `<span class="pcard-code">${esc(P.spk)}</span>` : ""}
+        <span>${stats}</span>
+      </div>
+      <div class="pcard-quick">
+        <button type="button" class="qlink" data-open="${p.id}" data-otab="progress">Kurva S</button>
+        <span class="qsep">·</span>
+        <button type="button" class="qlink" data-open="${p.id}" data-otab="org">Organisasi</button>
+        <span class="qsep">·</span>
+        <button type="button" class="qlink" data-open="${p.id}" data-otab="ba">Berita Acara</button>
+      </div>
     </div>
-    <div class="pcard-quick">
-      <button type="button" class="btn small" data-open="${p.id}" data-otab="progress">Progress &amp; Kurva S</button>
-      <button type="button" class="btn small" data-open="${p.id}" data-otab="org">Organisasi</button>
-      <button type="button" class="btn small" data-open="${p.id}" data-otab="ba">Berita Acara</button>
-    </div></div>`;
+    <div class="pcard-prog">
+      ${last >= 0 ? `
+        <div class="stat"><span class="pct">${fmt(real)}%</span><span>Renc. ${fmt(plan)}%</span></div>
+        <div class="bar" title="Realisasi ${fmt(real)}% vs rencana ${fmt(plan)}% (garis biru)">
+          <i style="width:${Math.min(100, plan)}%;background:var(--plan-soft)"></i>
+          <i style="width:${Math.min(100, real)}%;background:${tone === "bad" ? "var(--bad)" : "var(--real)"}"></i>
+          ${plan > 0 ? `<span class="bar-plan-tick" style="left:${Math.min(100, plan)}%"></span>` : ""}
+        </div>
+        <div class="sub"><span>Minggu ${roman(last + 1)}</span><span>dari ${N} minggu</span></div>
+      ` : `
+        <div class="stat"><span style="color:var(--ink-3);font-weight:500">Belum ada progress</span></div>
+        <div class="bar"></div>
+        <div class="sub"><span>Diubah ${new Date(p.updated).toLocaleDateString("id-ID")}</span></div>
+      `}
+    </div>
+    <div class="pcard-status">
+      ${last >= 0 ? `<span class="pill ${tone}">${devTxt}</span>` : `<span class="pill neutral">Menunggu input</span>`}
+      ${cloudUser ? `<span class="pcard-sync ${isSynced ? "" : "local"}"><i></i>${isSynced ? "Cloud" : "Lokal"}</span>` : ""}
+    </div>
+    <div class="pcard-actions">
+      <button type="button" class="btn-ghost-del" data-del="${p.id}" title="Hapus proyek">Hapus</button>
+      <button type="button" class="btn small primary" data-open="${p.id}">Buka</button>
+    </div>
+  </div>`;
 }
 function openProject(id, targetTab) { S = DB.projects[id]; save(); setTab(targetTab || S.ui.tab || "proyek"); window.scrollTo(0, 0); }
 $("#btnHome").onclick = () => { closeSidebar(); showHome(); };
