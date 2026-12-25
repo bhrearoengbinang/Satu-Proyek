@@ -54,7 +54,7 @@
   --sh-sm:0 1px 2px rgba(24,24,27,.04),0 2px 8px rgba(24,24,27,.03);
   --sh-md:0 10px 30px rgba(24,24,27,.09);
   --f-sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
-  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+  --f-mono:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
   --f-serif:"Times New Roman",Times,Georgia,serif;
   color-scheme:light;
 }
@@ -244,11 +244,14 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 .wchip .dot{display:inline-block;width:7px;height:7px;border-radius:50%;margin-right:6px;background:var(--line)}
 .wchip .dot.has{background:var(--real)}
 
-.prog td input{width:78px;border:1px solid var(--line);border-radius:5px;padding:4px 6px;text-align:right;font:12px var(--f-mono);background:#FFFDF8}
-.prog td input:focus{border-color:var(--accent);background:#fff}
+.prog th,.prog td{padding:7px 9px}
+.prog td.num{font-variant-numeric:tabular-nums;font-size:12.5px;letter-spacing:.01em;color:var(--ink)}
+.prog td input{width:78px;border:1px solid #E4E4E7;border-radius:6px;padding:5px 8px;text-align:right;font:500 12.5px var(--f-sans);font-variant-numeric:tabular-nums;background:#FFFFFF;color:var(--ink);transition:border-color .15s,box-shadow .15s}
+.prog td input:hover{border-color:#CBD5E1}
+.prog td input:focus{border-color:var(--accent);background:#FFFFFF}
 .prog td.over{background:var(--bad-soft)}
-.prog th.grp{border-bottom:1px solid var(--line)}
-.prog .g1{background:#FAFAFA}.prog .g2{background:#FFF8F4}.prog .g3{background:#F5F9FF}
+.prog th.grp{border-bottom:1px solid var(--line);font-size:11.5px;color:var(--ink-2)}
+.prog .g1{background:#FAFAFB}.prog .g2{background:#FFF9F6}.prog .g3{background:#F6FAFF}
 
 .chart-wrap{position:relative}
 .chart-wrap svg{width:100%;height:auto;display:block}
@@ -1819,18 +1822,16 @@ async function pdfWeek(n) {
   toast(`PDF minggu ${roman(n + 1)} diunduh (Kurva S: ${pickG.lay.fmt.toUpperCase()} ${ori}, ${pickG.pages} hal.)`);
 }
 
-/* ================= TAB 4: Struktur Organisasi ================= */
+/* ================= TAB 4: Struktur Organisasi (Khusus Kontraktor) ================= */
 const JABATAN_GROUPS = [
-  ["Pimpinan & Manajemen Atas", ["Direktur", "Direktur Utama", "Komisaris", "General Manager", "Head of Project", "Head of Construction", "Head of Product Development", "Head of Desain"]],
-  ["Manajerial Proyek", ["Project Manager", "Deputy Project Manager", "Site Manager", "Manager Product", "Manager Desain", "Quantity Surveyor (QS)", "QA/QC Manager", "HSE / K3 Manager"]],
+  ["Pimpinan", ["Direktur", "Direktur Utama", "Komisaris", "General Manager"]],
+  ["Manajerial Proyek", ["Project Manager", "Deputy Project Manager", "Site Manager", "Quantity Surveyor (QS)", "QA/QC Manager", "HSE / K3 Manager"]],
   ["Staf Teknis & Lapangan", ["Site Engineer", "Pelaksana", "Supervisor", "Pengawas Lapangan", "Surveyor", "Drafter / Admin Teknik", "Logistik", "Administrasi Proyek", "Safety Officer (K3)", "Mekanik / Peralatan"]],
   ["Tim Eksekusi Lapangan", ["Mandor", "Kepala Tukang", "Tukang", "Pekerja / Tenaga Kerja", "Operator Alat", "Driver / Supir", "Security / Penjaga Proyek"]]
 ];
 const ALL_JABATAN = JABATAN_GROUPS.flatMap(([, arr]) => arr);
 const PIHAK_META = {
-  kontraktor: { label: "Kontraktor", color: "#3B82F6", rgb: [59, 130, 246], pill: "info" },
-  owner: { label: "Owner", color: "#16A34A", rgb: [22, 163, 74], pill: "good" },
-  konsultan: { label: "Desain / Konsultan", color: "#F47230", rgb: [244, 114, 48], pill: "warn" }
+  kontraktor: { label: "Kontraktor", color: "#3B82F6", rgb: [59, 130, 246], pill: "info" }
 };
 function isOrgDescendant(list, candidateId, targetId) {
   if (!candidateId || !targetId) return false;
@@ -1855,10 +1856,9 @@ function buildOrgRows(list, parentId = "", depth = 0, out = [], seen = new Set()
 }
 function orgPresetKontraktor() {
   const P = S.project, komp = cleanTxt(P.pembuat?.perusahaan || P.kontraktor);
-  const mk = (jabatan, nama, parentId, kontak = "", pihak = "kontraktor", perusahaan = komp) => {
-    const id = uid();
-    return { id, jabatan, nama, parentId, kontak, pihak, perusahaan };
-  };
+  const mk = (jabatan, nama, parentId, kontak = "") => ({
+    id: uid(), jabatan, nama, parentId, kontak, pihak: "kontraktor", perusahaan: komp
+  });
   const dir = mk("Direktur", "", "");
   const pm = mk("Project Manager", cleanTxt(P.pembuat?.nama), dir.id);
   const sm = mk("Site Manager", "", pm.id);
@@ -1871,36 +1871,65 @@ function orgPresetKontraktor() {
   const tk = mk("Pekerja / Tenaga Kerja", "Tim Tenaga Kerja", mnd.id, "Sesuai kebutuhan");
   return [dir, pm, adm, sm, log, pel, k3, mnd, tkg, tk];
 }
-function orgPresetGabungan() {
-  const P = S.project, komp = cleanTxt(P.pembuat?.perusahaan || P.kontraktor), own = cleanTxt(P.penyetuju?.perusahaan);
-  const mk = (jabatan, nama, parentId, pihak, perusahaan, kontak = "") => ({ id: uid(), jabatan, nama, parentId, pihak, perusahaan, kontak });
-  const hoc = mk("Head of Construction", "", "", "owner", own);
-  const hod = mk("Head of Product Development", "", hoc.id, "konsultan", own);
-  const pmo = mk("Project Manager", "", hoc.id, "owner", own);
-  const md = mk("Manager Product", "", hod.id, "konsultan", own);
-  const dir = mk("Direktur", "", pmo.id, "kontraktor", komp);
-  const pmk = mk("Project Manager", cleanTxt(P.pembuat?.nama), dir.id, "kontraktor", komp);
-  const sm = mk("Site Manager", "", pmk.id, "kontraktor", komp);
-  const log = mk("Logistik", "", sm.id, "kontraktor", komp);
-  const pel = mk("Pelaksana", "", sm.id, "kontraktor", komp);
-  const mnd = mk("Mandor", "", pel.id, "kontraktor", komp);
-  const tk = mk("Pekerja / Tenaga Kerja", "Tim Tenaga Kerja", mnd.id, "kontraktor", komp, "Sesuai kebutuhan");
-  return [hoc, hod, md, pmo, dir, pmk, sm, log, pel, mnd, tk];
-}
-function orgFilteredList() {
-  const f = S.ui.orgFilter || "semua";
-  if (f === "semua") return S.org;
-  const sub = S.org.filter(n => n.pihak === f);
+function orgContractorOnly(list) {
+  const raw = Array.isArray(list) ? list : [];
+  const sub = raw.filter(n => !n.pihak || n.pihak === "kontraktor");
   const ids = new Set(sub.map(n => n.id));
-  return sub.map(n => ({ ...n, parentId: ids.has(n.parentId) ? n.parentId : "" }));
+  return sub.map(n => ({ ...n, pihak: "kontraktor", parentId: ids.has(n.parentId) ? n.parentId : "" }));
+}
+function cloneOrgWithNewIds(list) {
+  const clean = orgContractorOnly(list);
+  const idMap = {};
+  clean.forEach(n => { idMap[n.id] = uid(); });
+  return clean.map(n => ({
+    id: idMap[n.id],
+    nama: n.nama || "",
+    jabatan: n.jabatan || "",
+    pihak: "kontraktor",
+    perusahaan: n.perusahaan || cleanTxt(S.project.pembuat?.perusahaan || S.project.kontraktor),
+    parentId: n.parentId ? (idMap[n.parentId] || "") : "",
+    kontak: n.kontak || ""
+  }));
+}
+function openCopyOrgModal() {
+  const others = Object.values(DB.projects)
+    .filter(p => p.id !== S.id && orgContractorOnly(p.org).length > 0)
+    .sort((a, b) => (b.updated || 0) - (a.updated || 0));
+  if (!others.length) return toast("Belum ada proyek lain yang memiliki Struktur Organisasi");
+  const bg = document.createElement("div"); bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal sm">
+    <div class="toolbar"><h3>Salin Struktur Organisasi dari Proyek Lain</h3><button class="btn small" data-x>Tutup</button></div>
+    <p class="hint" style="margin:0">Pilih proyek sumber untuk menyalin seluruh susunan jabatan &amp; nama personil kontraktor ke proyek ini.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto">
+      ${others.map(p => {
+        const cnt = orgContractorOnly(p.org).length;
+        return `<div class="cloud-acct" style="justify-content:space-between;gap:10px">
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cleanTxt(p.project.judul) || "(tanpa judul)")}</div>
+            <div class="hint">${esc(p.project.kontraktor || "—")} · ${cnt} posisi</div>
+          </div>
+          <button type="button" class="btn primary small" data-corg="${p.id}">Salin</button>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-x>Batal</button></div>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target === bg || e.target.dataset.x !== undefined) bg.remove(); };
+  $$("[data-corg]", bg).forEach(btn => btn.onclick = () => {
+    const srcP = DB.projects[btn.dataset.corg];
+    if (!srcP) return;
+    S.org = cloneOrgWithNewIds(srcP.org);
+    save(); bg.remove(); renderOrg();
+    toast(`Struktur organisasi disalin dari ${cleanTxt(srcP.project.judul) || "proyek lain"}`);
+  });
 }
 function orgNodeHTML(n, list, seen) {
   if (seen.has(n.id)) return "";
   seen.add(n.id);
   const kids = orgChildren(list, n.id);
-  const meta = PIHAK_META[n.pihak] || PIHAK_META.kontraktor;
   return `<li>
-    <div class="org-node p-${n.pihak}" data-edit="${n.id}" title="Klik untuk edit">
+    <div class="org-node p-kontraktor" data-edit="${n.id}" title="Klik untuk edit">
       <div class="oj">${esc(n.jabatan || "Jabatan")}</div>
       <div class="on">${esc(n.nama || "(belum diisi)")}</div>
       ${n.perusahaan ? `<div class="op">${esc(n.perusahaan)}</div>` : ""}
@@ -1911,59 +1940,47 @@ function orgNodeHTML(n, list, seen) {
 }
 function renderOrg() {
   const el = $("#tab-org");
-  const filter = S.ui.orgFilter || "semua";
-  const flist = orgFilteredList();
+  const flist = orgContractorOnly(S.org);
   const roots = orgChildren(flist, "");
-  const rows = buildOrgRows(S.org);
-  const byId = Object.fromEntries(S.org.map(x => [x.id, x]));
+  const rows = buildOrgRows(flist);
+  const byId = Object.fromEntries(flist.map(x => [x.id, x]));
   const seen = new Set();
+  const hasOtherOrg = Object.values(DB.projects).some(p => p.id !== S.id && orgContractorOnly(p.org).length > 0);
   el.innerHTML = `
   <div class="card">
     <div class="toolbar">
       <div>
-        <h2>Struktur Organisasi Proyek</h2>
+        <h2>Struktur Organisasi Kontraktor</h2>
         <p class="sub" style="margin:0">Klik kotak di bagan untuk mengedit cepat. Gunakan tombol <b>+ Bawahan</b> di tabel untuk menyusun hierarki secara rapi.</p>
       </div>
       <div class="row">
         <button class="btn soft small" id="btnOrgTplK">Template Kontraktor</button>
-        <button class="btn soft small" id="btnOrgTplG">Template Gabungan</button>
+        <button class="btn soft small" id="btnOrgCopy" ${hasOtherOrg ? "" : "disabled"} title="Salin susunan personil dari proyek lain">Salin dari proyek lain</button>
         <button class="btn primary" id="btnOrgAdd">+ Tambah anggota</button>
-        <button class="btn" id="btnOrgPdf" ${S.org.length ? "" : "disabled"}>Export PDF</button>
-      </div>
-    </div>
-    <div class="row" style="margin-top:14px;justify-content:space-between">
-      <div class="seg" role="group" aria-label="Filter pihak">
-        ${[["semua","Semua"],["kontraktor","Kontraktor"],["owner","Owner"],["konsultan","Desain / Konsultan"]].map(([k,l]) => `<button data-of="${k}" aria-pressed="${filter === k}">${l}</button>`).join("")}
-      </div>
-      <div class="legend">
-        <span><span class="org-dot" style="background:${PIHAK_META.kontraktor.color}"></span>Kontraktor</span>
-        <span><span class="org-dot" style="background:${PIHAK_META.owner.color}"></span>Owner</span>
-        <span><span class="org-dot" style="background:${PIHAK_META.konsultan.color}"></span>Desain / Konsultan</span>
+        <button class="btn" id="btnOrgPdf" ${flist.length ? "" : "disabled"}>Export PDF</button>
       </div>
     </div>
     <div class="org-scroll" style="margin-top:14px">
       ${flist.length ? `<div class="org-tree"><ul>${roots.map(r => orgNodeHTML(r, flist, seen)).join("")}</ul></div>`
-        : `<div class="empty">Belum ada anggota struktur organisasi.<br><span class="hint">Klik <b>Template Kontraktor</b>, <b>Template Gabungan</b>, atau <b>+ Tambah anggota</b> untuk mulai.</span></div>`}
+        : `<div class="empty">Belum ada anggota struktur organisasi.<br><span class="hint">Klik <b>Template Kontraktor</b>, <b>Salin dari proyek lain</b>, atau <b>+ Tambah anggota</b> untuk mulai.</span></div>`}
     </div>
   </div>
   <div class="card">
     <div class="toolbar">
-      <div><h2>Daftar Hierarki Personil</h2><p class="sub" style="margin:0">${S.org.length} posisi terdaftar · urutan mengikuti tingkat atasan ke bawahan</p></div>
-      ${S.org.length ? `<button class="btn danger small" id="btnOrgClear">Kosongkan semua</button>` : ""}
+      <div><h2>Daftar Hierarki Personil</h2><p class="sub" style="margin:0">${flist.length} posisi terdaftar · urutan mengikuti tingkat atasan ke bawahan</p></div>
+      ${flist.length ? `<button class="btn danger small" id="btnOrgClear">Kosongkan semua</button>` : ""}
     </div>
     <div class="scroll" style="margin-top:10px">
       <table style="width:100%">
-        <thead><tr><th style="width:62px">Level</th><th style="text-align:left;min-width:200px">Jabatan</th><th style="text-align:left;min-width:170px">Nama / Tim</th><th>Pihak</th><th style="text-align:left;min-width:150px">Perusahaan</th><th style="text-align:left;min-width:150px">Atasan Langsung</th><th style="text-align:left;min-width:120px">Kontak / Ket</th><th style="width:190px"></th></tr></thead>
+        <thead><tr><th style="width:62px">Level</th><th style="text-align:left;min-width:200px">Jabatan</th><th style="text-align:left;min-width:170px">Nama / Tim</th><th style="text-align:left;min-width:160px">Perusahaan</th><th style="text-align:left;min-width:160px">Atasan Langsung</th><th style="text-align:left;min-width:120px">Kontak / Ket</th><th style="width:190px"></th></tr></thead>
         <tbody id="orgBody">
           ${rows.length ? rows.map(({ node: n, depth }) => {
-            const pm = PIHAK_META[n.pihak] || PIHAK_META.kontraktor;
             const par = n.parentId ? byId[n.parentId] : null;
             const indent = depth ? `<span class="org-indent">${"—".repeat(Math.min(depth, 5))}</span>` : "";
             return `<tr data-id="${n.id}">
               <td class="num" style="text-align:center"><span class="pill neutral">Lv ${depth + 1}</span></td>
               <td>${indent}<b>${esc(n.jabatan || "—")}</b></td>
               <td>${esc(n.nama || "—")}</td>
-              <td style="text-align:center"><span class="pill ${pm.pill}">${pm.label}</span></td>
               <td>${esc(n.perusahaan || "")}</td>
               <td class="hint">${par ? esc(`${par.jabatan}${par.nama ? " · " + par.nama : ""}`) : "Puncak"}</td>
               <td class="hint">${esc(n.kontak || "")}</td>
@@ -1975,25 +1992,24 @@ function renderOrg() {
                 <button class="btn small danger" data-oa="del" title="Hapus">✕</button>
               </td>
             </tr>`;
-          }).join("") : `<tr><td colspan="8" class="empty">Belum ada data personil.</td></tr>`}
+          }).join("") : `<tr><td colspan="7" class="empty">Belum ada data personil.</td></tr>`}
         </tbody>
       </table>
     </div>
   </div>`;
-  $$("[data-of]", el).forEach(b => b.onclick = () => { S.ui.orgFilter = b.dataset.of; save(); renderOrg(); });
   $$(".org-node[data-edit]", el).forEach(nd => nd.onclick = () => openOrgModal(nd.dataset.edit));
   $("#btnOrgAdd").onclick = () => openOrgModal(null, "");
+  $("#btnOrgCopy").onclick = openCopyOrgModal;
   $("#btnOrgPdf").onclick = () => pdfOrg();
-  const applyTpl = (btn, fn, label) => {
-    if (S.org.length) return confirmBtn(btn, "Ganti bagan? Klik lagi", () => { S.org = fn(); S.ui.orgFilter = "semua"; save(); renderOrg(); toast(label + " dimuat"); });
-    S.org = fn(); S.ui.orgFilter = "semua"; save(); renderOrg(); toast(label + " dimuat");
+  $("#btnOrgTplK").onclick = e => {
+    if (flist.length) return confirmBtn(e.target, "Ganti bagan? Klik lagi", () => { S.org = orgPresetKontraktor(); save(); renderOrg(); toast("Template Kontraktor dimuat"); });
+    S.org = orgPresetKontraktor(); save(); renderOrg(); toast("Template Kontraktor dimuat");
   };
-  $("#btnOrgTplK").onclick = e => applyTpl(e.target, orgPresetKontraktor, "Template Kontraktor");
-  $("#btnOrgTplG").onclick = e => applyTpl(e.target, orgPresetGabungan, "Template Gabungan");
   if ($("#btnOrgClear")) $("#btnOrgClear").onclick = e => confirmBtn(e.target, "Yakin hapus semua? Klik lagi", () => { S.org = []; save(); renderOrg(); toast("Struktur organisasi dikosongkan"); });
   $("#orgBody").onclick = e => {
     const b = e.target.closest("button"); if (!b) return;
     const id = b.closest("tr").dataset.id, ix = S.org.findIndex(x => x.id === id), node = S.org[ix];
+    if (!node) return;
     if (b.dataset.oa === "edit") return openOrgModal(id);
     if (b.dataset.oa === "sub") return openOrgModal(null, id);
     if (b.dataset.oa === "del") {
@@ -2011,16 +2027,17 @@ function renderOrg() {
   };
 }
 function openOrgModal(editId, defaultParent = "") {
+  const flist = orgContractorOnly(S.org);
   const existing = editId ? S.org.find(x => x.id === editId) : null;
-  const parNode = defaultParent ? S.org.find(x => x.id === defaultParent) : null;
-  const cur = existing ? { ...existing } : {
+  const parNode = defaultParent ? flist.find(x => x.id === defaultParent) : null;
+  const cur = existing ? { ...existing, pihak: "kontraktor" } : {
     id: "", nama: "", jabatan: "Project Manager",
-    pihak: parNode?.pihak || "kontraktor",
+    pihak: "kontraktor",
     perusahaan: parNode?.perusahaan || cleanTxt(S.project.pembuat?.perusahaan || S.project.kontraktor),
     parentId: defaultParent || "", kontak: ""
   };
   const isCustom = cur.jabatan && !ALL_JABATAN.includes(cur.jabatan);
-  const parentOpts = S.org.filter(x => x.id !== cur.id && !isOrgDescendant(S.org, x.id, cur.id));
+  const parentOpts = flist.filter(x => x.id !== cur.id && !isOrgDescendant(flist, x.id, cur.id));
   const bg = document.createElement("div"); bg.className = "modal-bg";
   bg.innerHTML = `<div class="modal sm">
     <div class="toolbar"><h3>${existing ? "Edit anggota organisasi" : "Tambah anggota organisasi"}</h3><button class="btn small" data-x>Tutup</button></div>
@@ -2033,15 +2050,10 @@ function openOrgModal(editId, defaultParent = "") {
       </label>
       <label class="f wide" id="o_jab_custom_wrap" ${isCustom ? "" : "hidden"}>Jabatan Manual<input id="o_jab_custom" value="${esc(isCustom ? cur.jabatan : "")}" placeholder="Contoh: Drafter MEP / Staf Gudang"></label>
       <label class="f wide">Nama Personil / Tim<input id="o_nama" value="${esc(cur.nama)}" placeholder="Contoh: Budi Santoso atau Tim Pekerja (12 orang)"></label>
-      <label class="f">Pihak<select id="o_pihak">
-        <option value="kontraktor" ${cur.pihak === "kontraktor" ? "selected" : ""}>Kontraktor / Pelaksana</option>
-        <option value="owner" ${cur.pihak === "owner" ? "selected" : ""}>Owner / Pemberi Kerja</option>
-        <option value="konsultan" ${cur.pihak === "konsultan" ? "selected" : ""}>Desain / Konsultan</option>
-      </select></label>
-      <label class="f">Perusahaan<input id="o_perusahaan" value="${esc(cur.perusahaan)}" placeholder="Nama PT / CV"></label>
+      <label class="f wide">Perusahaan<input id="o_perusahaan" value="${esc(cur.perusahaan)}" placeholder="Nama PT / CV"></label>
       <label class="f wide">Atasan Langsung<select id="o_parent">
         <option value="">— Puncak / Tidak ada atasan —</option>
-        ${parentOpts.map(p => `<option value="${p.id}" ${cur.parentId === p.id ? "selected" : ""}>${esc(`${p.jabatan}${p.nama ? " · " + p.nama : ""} (${(PIHAK_META[p.pihak] || PIHAK_META.kontraktor).label})`)}</option>`).join("")}
+        ${parentOpts.map(p => `<option value="${p.id}" ${cur.parentId === p.id ? "selected" : ""}>${esc(`${p.jabatan}${p.nama ? " · " + p.nama : ""}`)}</option>`).join("")}
       </select></label>
       <label class="f wide">Kontak / Keterangan (opsional)<input id="o_kontak" value="${esc(cur.kontak)}" placeholder="Contoh: 0812-xxxx / 10 orang"></label>
     </div>
@@ -2053,12 +2065,6 @@ function openOrgModal(editId, defaultParent = "") {
   document.body.appendChild(bg);
   const sel = $("#o_jab_sel", bg), cw = $("#o_jab_custom_wrap", bg), ci = $("#o_jab_custom", bg);
   sel.onchange = () => { cw.hidden = sel.value !== "__custom__"; if (!cw.hidden) ci.focus(); };
-  $("#o_pihak", bg).onchange = e => {
-    const ph = $("#o_perusahaan", bg);
-    if (!ph.value.trim()) {
-      ph.value = e.target.value === "kontraktor" ? cleanTxt(S.project.pembuat?.perusahaan || S.project.kontraktor) : cleanTxt(S.project.penyetuju?.perusahaan);
-    }
-  };
   $("#o_nama", bg).focus();
   bg.onclick = e => { if (e.target === bg || e.target.dataset.x !== undefined) bg.remove(); };
   $("#o_save", bg).onclick = () => {
@@ -2068,23 +2074,22 @@ function openOrgModal(editId, defaultParent = "") {
       id: existing ? existing.id : uid(),
       jabatan,
       nama: cleanTxt($("#o_nama", bg).value),
-      pihak: $("#o_pihak", bg).value,
+      pihak: "kontraktor",
       perusahaan: cleanTxt($("#o_perusahaan", bg).value),
       parentId: $("#o_parent", bg).value,
       kontak: cleanTxt($("#o_kontak", bg).value)
     };
     if (existing) Object.assign(existing, rec);
     else S.org.push(rec);
-    S.org = cleanOrg(S.org); save(); bg.remove(); renderOrg();
+    S.org = cleanOrg(orgContractorOnly(S.org)); save(); bg.remove(); renderOrg();
     toast(existing ? "Data diperbarui" : "Anggota ditambahkan");
   };
 }
 function pdfOrg() {
   if (!pdfReady()) return;
-  const list = orgFilteredList();
+  const list = orgContractorOnly(S.org);
   if (!list.length) return toast("Belum ada anggota di struktur organisasi");
   const roots = orgChildren(list, "");
-  // Hitung layout pohon rapi dalam satuan slot
   const childrenMap = {}; list.forEach(n => childrenMap[n.id] = []);
   list.forEach(n => { if (n.parentId && childrenMap[n.parentId]) childrenMap[n.parentId].push(n); });
   const span = {}, depth = {};
@@ -2101,7 +2106,6 @@ function pdfOrg() {
   const maxDepth = Math.max(0, ...Object.values(depth));
   const rowsCount = maxDepth + 1;
 
-  // Pilih A4 Landscape vs A3 Landscape (atau Portrait bila dalam & sempit)
   const lay = (totalSlots <= 5 && rowsCount >= 4) ? { fmt: "a4", o: "p" }
     : (totalSlots <= 7 && rowsCount <= 5) ? { fmt: "a4", o: "l" }
     : (totalSlots <= 10 && rowsCount >= 7) ? { fmt: "a3", o: "p" }
@@ -2109,17 +2113,8 @@ function pdfOrg() {
 
   const doc = newDoc(lay);
   const PW = doc.internal.pageSize.getWidth(), PH = doc.internal.pageSize.getHeight();
-  const titleTxt = S.ui.orgFilter === "semua" ? "Struktur Organisasi Proyek" : `Struktur Organisasi — ${(PIHAK_META[S.ui.orgFilter] || PIHAK_META.kontraktor).label}`;
-  const y0 = pdfHead(doc, titleTxt, null) + 4;
-  // Legend strip
-  let lx = PM;
-  doc.setFont("helvetica", "normal"); doc.setFontSize(7.5);
-  Object.values(PIHAK_META).forEach(pm => {
-    doc.setFillColor(...pm.rgb); doc.circle(lx + 1.5, y0 - 1, 1.3, "F");
-    doc.setTextColor(70, 84, 96); doc.text(pm.label, lx + 4.5, y0);
-    lx += doc.getTextWidth(pm.label) + 12;
-  });
-  const topArea = y0 + 8, botArea = PH - PM - 4;
+  const y0 = pdfHead(doc, "Struktur Organisasi Proyek", null) + 6;
+  const topArea = y0 + 2, botArea = PH - PM - 4;
   const availW = PW - 2 * PM, availH = Math.max(40, botArea - topArea);
 
   const slotW = availW / totalSlots;
@@ -2142,8 +2137,7 @@ function pdfOrg() {
   const seenP = new Set();
   roots.forEach(r => { place(r, curX, seenP); curX += span[r.id] * slotW; });
 
-  // Garis konektor dulu agar berada di belakang kotak
-  doc.setDrawColor(176, 192, 204); doc.setLineWidth(0.35);
+  doc.setDrawColor(180, 188, 198); doc.setLineWidth(0.35);
   list.forEach(n => {
     const kids = (childrenMap[n.id] || []).filter(k => pos[k.id]);
     if (!kids.length || !pos[n.id]) return;
@@ -2155,14 +2149,13 @@ function pdfOrg() {
     kids.forEach(k => doc.line(pos[k.id].cx, midY, pos[k.id].cx, pos[k.id].y));
   });
 
-  // Gambar kotak node
+  const pm = PIHAK_META.kontraktor;
   const fsJab = boxW >= 34 ? 6.5 : boxW >= 25 ? 5.6 : 4.8;
   const fsNam = boxW >= 34 ? 7.5 : boxW >= 25 ? 6.4 : 5.4;
   const fsSub = boxW >= 34 ? 5.8 : 4.8;
   list.forEach(n => {
     const p = pos[n.id]; if (!p) return;
     const x = p.cx - boxW / 2, y = p.y;
-    const pm = PIHAK_META[n.pihak] || PIHAK_META.kontraktor;
     doc.setFillColor(255, 255, 255); doc.setDrawColor(214, 224, 232); doc.setLineWidth(0.25);
     doc.roundedRect(x, y, boxW, boxH, 1.5, 1.5, "FD");
     doc.setFillColor(...pm.rgb);
@@ -2172,7 +2165,7 @@ function pdfOrg() {
     doc.setFont("helvetica", "bold"); doc.setFontSize(fsJab); doc.setTextColor(...pm.rgb);
     const lj = doc.splitTextToSize(cleanTxt(n.jabatan).toUpperCase(), maxTw).slice(0, 2);
     doc.text(lj, p.cx, ty, { align: "center" }); ty += lj.length * (fsJab * 0.42) + 0.8;
-    doc.setFont("helvetica", "bold"); doc.setFontSize(fsNam); doc.setTextColor(38, 50, 60);
+    doc.setFont("helvetica", "bold"); doc.setFontSize(fsNam); doc.setTextColor(24, 24, 27);
     const ln = doc.splitTextToSize(cleanTxt(n.nama || "(belum diisi)"), maxTw).slice(0, 2);
     doc.text(ln, p.cx, ty, { align: "center" }); ty += ln.length * (fsNam * 0.42) + 0.4;
     const subParts = [cleanTxt(n.perusahaan), cleanTxt(n.kontak)].filter(Boolean).join(" · ");
@@ -2348,6 +2341,49 @@ function fillSignersFromOrg(b) {
   setIf(b.l2[2], find("konsultan", /head.*(desain|product)/i) || find("", /head.*(desain|product)/i));
   return hits;
 }
+function openCopyBASignersModal(b, kind) {
+  const others = Object.values(DB.projects)
+    .filter(p => {
+      if (p.id === S.id) return false;
+      const src = p.ba?.[kind] || p.ba?.pho || p.ba?.fho;
+      if (!src) return false;
+      return [...(src.l1 || []), ...(src.l2 || [])].some(s => cleanTxt(s?.nama) || cleanTxt(s?.perusahaan));
+    })
+    .sort((a, b2) => (b2.updated || 0) - (a.updated || 0));
+  if (!others.length) return toast("Belum ada proyek lain yang memiliki data penanda tangan Berita Acara");
+  const bg = document.createElement("div"); bg.className = "modal-bg";
+  bg.innerHTML = `<div class="modal sm">
+    <div class="toolbar"><h3>Salin Penanda Tangan dari Proyek Lain</h3><button class="btn small" data-x>Tutup</button></div>
+    <p class="hint" style="margin:0">Pilih proyek sumber untuk menyalin seluruh nama, perusahaan, dan jabatan penanda tangan (Lembar 1 &amp; Lembar 2) ke BA ${kind.toUpperCase()} ini.</p>
+    <div style="display:flex;flex-direction:column;gap:8px;max-height:55vh;overflow:auto">
+      ${others.map(p => {
+        const srcKind = p.ba?.[kind] ? kind : (p.ba?.pho ? "pho" : "fho");
+        const src = p.ba[srcKind];
+        const names = [...(src.l1 || []), ...(src.l2 || [])].map(s => cleanTxt(s?.nama)).filter(Boolean).slice(0, 3).join(", ");
+        return `<div class="cloud-acct" style="justify-content:space-between;gap:10px">
+          <div style="min-width:0;flex:1">
+            <div style="font-weight:700;font-size:13px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(cleanTxt(p.project.judul) || "(tanpa judul)")}</div>
+            <div class="hint">BA ${srcKind.toUpperCase()}${names ? " · " + esc(names) : ""}</div>
+          </div>
+          <button type="button" class="btn primary small" data-cba="${p.id}" data-ckind="${srcKind}">Salin</button>
+        </div>`;
+      }).join("")}
+    </div>
+    <div class="row" style="justify-content:flex-end"><button class="btn" data-x>Batal</button></div>
+  </div>`;
+  document.body.appendChild(bg);
+  bg.onclick = e => { if (e.target === bg || e.target.dataset.x !== undefined) bg.remove(); };
+  $$("[data-cba]", bg).forEach(btn => btn.onclick = () => {
+    const srcP = DB.projects[btn.dataset.cba];
+    const src = srcP?.ba?.[btn.dataset.ckind];
+    if (!src) return;
+    if (Array.isArray(src.l1)) b.l1 = b.l1.map((slot, i) => ({ ...slot, ...(src.l1[i] ? { prefix: src.l1[i].prefix, perusahaan: src.l1[i].perusahaan, nama: src.l1[i].nama, jabatan: src.l1[i].jabatan } : {}) }));
+    if (Array.isArray(src.l2)) b.l2 = b.l2.map((slot, i) => ({ ...slot, ...(src.l2[i] ? { prefix: src.l2[i].prefix, perusahaan: src.l2[i].perusahaan, nama: src.l2[i].nama, jabatan: src.l2[i].jabatan } : {}) }));
+    if (cleanTxt(src.kota)) b.kota = src.kota;
+    save(); bg.remove(); renderBA();
+    toast(`Penanda tangan disalin dari ${cleanTxt(srcP.project.judul) || "proyek lain"}`);
+  });
+}
 function renderBA() {
   const el = $("#tab-ba");
   const kind = S.ui.baKind === "fho" ? "fho" : "pho";
@@ -2380,6 +2416,7 @@ function renderBA() {
         </div>
         <button class="btn soft small" id="btnBaSync" title="Ambil judul, nomor SPK/PO, lokasi, jadwal Kurva S, dan progress terbaru">Sinkron Kurva S</button>
         <button class="btn soft small" id="btnBaOrg">Ambil dari Organisasi</button>
+        <button class="btn soft small" id="btnBaCopyProj" title="Salin nama, perusahaan, dan jabatan penanda tangan dari proyek lain">Salin dari proyek lain</button>
         ${kind === "fho" ? `<button class="btn small" id="btnBaCopyPho">Salin ttd dari PHO</button>` : ""}
         <button class="btn primary" id="btnBaPdf">Export PDF ${kind.toUpperCase()}</button>
       </div>
@@ -2523,6 +2560,7 @@ function renderBA() {
     b.progress = ap; b.progressManual = false;
     save(); renderBA(); toast("Data disinkronkan dari Proyek & Kurva S");
   };
+  $("#btnBaCopyProj").onclick = () => openCopyBASignersModal(b, kind);
   $("#btnBaOrg").onclick = () => {
     const h = fillSignersFromOrg(b); save(); renderBA();
     if (h) toast(`${h} penanda tangan diisi dari Struktur Organisasi`);
