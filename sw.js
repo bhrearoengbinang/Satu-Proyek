@@ -1,6 +1,6 @@
 // Network-first: online selalu ambil versi terbaru, offline pakai salinan terakhir.
 // Request ke Supabase (auth/database/storage) dan callback OAuth selalu langsung ke jaringan.
-const CACHE = "satuproyek-v9";
+const CACHE = "satuproyek-v10";
 const ASSETS = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
