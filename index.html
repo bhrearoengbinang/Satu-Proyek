@@ -293,29 +293,31 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 .plist-wrap{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md);overflow:hidden}
 .plist-head{display:grid;grid-template-columns:minmax(0,1fr) 232px 148px 128px;gap:18px;padding:10px 20px;background:var(--surface-2);border-bottom:1px solid var(--line);font-size:12px;font-weight:500;color:var(--ink-2)}
 .plist{display:flex;flex-direction:column}
-.pcard{display:grid;grid-template-columns:minmax(0,1fr) 232px 148px 128px;gap:18px;align-items:center;padding:16px 20px;background:var(--surface);border-bottom:1px solid var(--line-2);transition:background .12s;min-width:0}
+.pcard{display:flex;flex-direction:column;background:var(--surface);border-bottom:1px solid var(--line);transition:background .12s;min-width:0}
 .pcard:last-child{border-bottom:0}
-.pcard:hover{background:#FAFAFA}
-.pcard-main{min-width:0;display:flex;flex-direction:column;gap:8px}
-.pcard-title{margin:0;padding:5px 10px;border:1px solid #E4E4E7;background:#F4F4F5;border-radius:7px;text-align:left;cursor:pointer;font:600 15.5px/1.35 var(--f-sans);letter-spacing:-.015em;color:#09090B;transition:background .14s,border-color .14s,color .14s;align-self:flex-start}
+.pcard:hover .pcard-top{background:#FAFAFA}
+.pcard-top{display:grid;grid-template-columns:minmax(0,1fr) 232px 148px 128px;gap:18px;align-items:center;padding:14px 20px;transition:background .12s}
+.pcard-main{min-width:0;display:flex;flex-direction:column;gap:7px}
+.pcard-title{margin:0;width:100%;padding:6px 11px;border:1px solid #E4E4E7;background:#F4F4F5;border-radius:7px;text-align:left;cursor:pointer;font:600 15px/1.35 var(--f-sans);letter-spacing:-.015em;color:#09090B;transition:background .14s,border-color .14s,color .14s}
 .pcard-title:hover{background:var(--accent-soft);border-color:#BFDBFE;color:#1D4ED8}
 .pcard-title:focus-visible{outline:none;box-shadow:0 0 0 3px rgba(59,130,246,.22);border-color:var(--accent)}
-.pcard-loc{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:12.5px;font-weight:600;color:#27272A;background:#fff;border:1px solid #E4E4E7;border-radius:6px;padding:2px 8px;line-height:1.35}
+.pcard-loc{display:inline-flex;align-items:center;gap:5px;align-self:flex-start;font-size:12px;font-weight:500;color:#27272A;background:#fff;border:1px solid #E4E4E7;border-radius:6px;padding:2px 8px;line-height:1.35}
 .pcard-loc svg{flex-shrink:0;color:var(--accent)}
-.pcard-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12.5px;color:var(--ink-2);line-height:1.4}
+.pcard-foot{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px 16px;padding:8px 20px;background:var(--surface-2);border-top:1px solid var(--line-2)}
+.pcard-meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;font-size:12px;color:var(--ink-2);line-height:1.4}
 .pcard-org{font-weight:600;color:#27272A}
-.pcard-code{font:500 11px var(--f-mono);color:var(--ink-2);background:var(--line-2);border:1px solid var(--line);border-radius:5px;padding:1.5px 6px}
-.pcard-quick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px;margin-top:1px}
+.pcard-code{font:500 11px var(--f-mono);color:var(--ink-2);background:#fff;border:1px solid var(--line);border-radius:5px;padding:1.5px 6px}
+.pcard-quick{display:flex;flex-wrap:wrap;align-items:center;gap:4px 10px}
 .qlink{border:0;background:none;padding:2px 0;cursor:pointer;font:500 12px var(--f-sans);color:var(--ink-2);display:inline-flex;align-items:center;gap:4px;transition:color .12s;text-underline-offset:3px}
 .qlink:hover{color:#1D4ED8;text-decoration:underline}
 .qsep{color:#D4D4D8;font-size:11px;user-select:none}
 .pcard-prog{display:flex;flex-direction:column;gap:6px;min-width:0;font-variant-numeric:tabular-nums}
 .pcard-prog .stat{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:12px;color:var(--ink-2)}
-.pcard-prog .pct{font:700 15px var(--f-mono);color:#09090B;letter-spacing:-.02em}
+.pcard-prog .pct{font:600 15.5px var(--f-sans);font-variant-numeric:tabular-nums;color:#09090B;letter-spacing:-.015em}
 .bar{position:relative;height:7px;background:#E4E4E7;border-radius:999px;overflow:visible}
 .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:999px}
 .bar .bar-plan-tick{position:absolute;top:-3px;bottom:-3px;width:2px;background:#1D4ED8;border-radius:2px;transform:translateX(-1px)}
-.pcard-prog .sub{font-size:11.5px;color:var(--ink-3);display:flex;justify-content:space-between;gap:6px}
+.pcard-prog .sub{font-size:11.5px;color:var(--ink-2);display:flex;justify-content:space-between;gap:6px}
 .pcard-status{display:flex;flex-direction:column;align-items:flex-start;gap:5px}
 .status-dot{width:7px;height:7px;border-radius:50%;flex:none;background:currentColor}
 .pcard-sync{font-size:11.5px;color:var(--ink-2);display:inline-flex;align-items:center;gap:5px}
@@ -327,7 +329,8 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 .btn-ghost-del[data-arm="1"]{color:#fff;background:var(--bad);border-color:var(--bad)}
 @media (max-width:960px){
   .plist-head{display:none}
-  .pcard{grid-template-columns:1fr;gap:12px;padding:16px}
+  .pcard-top{grid-template-columns:1fr;gap:12px;padding:14px 16px}
+  .pcard-foot{padding:10px 16px}
   .pcard-status{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
   .pcard-actions{justify-content:flex-end;border-top:1px solid var(--line-2);padding-top:10px}
   .search-in{min-width:0;width:100%}
@@ -3636,9 +3639,36 @@ function cardProject(p) {
   const devTxt = `Deviasi ${isNeutral ? fmt(0) : (d > 0 ? "+" : "") + fmt(d)}%`;
   const stats = [`${nItem} item`, `${N} minggu`, nOrg ? `${nOrg} org` : ""].filter(Boolean).join(" · ");
   return `<div class="pcard is-${tone}">
-    <div class="pcard-main">
-      <button type="button" class="pcard-title" data-open="${p.id}">${esc(cleanTxt(P.judul) || "(tanpa judul)")}</button>
-      ${cleanTxt(P.lokasi) ? `<div class="pcard-loc" title="Lokasi proyek"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(cleanTxt(P.lokasi))}</span></div>` : ""}
+    <div class="pcard-top">
+      <div class="pcard-main">
+        <button type="button" class="pcard-title" data-open="${p.id}">${esc(cleanTxt(P.judul) || "(tanpa judul)")}</button>
+        ${cleanTxt(P.lokasi) ? `<div class="pcard-loc" title="Lokasi proyek"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(cleanTxt(P.lokasi))}</span></div>` : ""}
+      </div>
+      <div class="pcard-prog">
+        ${last >= 0 ? `
+          <div class="stat"><span class="pct">${fmt(real)}%</span><span>Renc. ${fmt(plan)}%</span></div>
+          <div class="bar" title="Realisasi ${fmt(real)}% vs rencana ${fmt(plan)}% (garis biru)">
+            <i style="width:${Math.min(100, plan)}%;background:var(--plan-soft)"></i>
+            <i style="width:${Math.min(100, real)}%;background:${tone === "bad" ? "var(--bad)" : "var(--real)"}"></i>
+            ${plan > 0 ? `<span class="bar-plan-tick" style="left:${Math.min(100, plan)}%"></span>` : ""}
+          </div>
+          <div class="sub"><span>Minggu ${roman(last + 1)}</span><span>dari ${N} minggu</span></div>
+        ` : `
+          <div class="stat"><span style="color:var(--ink-3);font-weight:500">Belum ada progress</span></div>
+          <div class="bar"></div>
+          <div class="sub"><span>Diubah ${new Date(p.updated).toLocaleDateString("id-ID")}</span></div>
+        `}
+      </div>
+      <div class="pcard-status">
+        ${last >= 0 ? `<span class="pill ${tone}"><i class="status-dot" aria-hidden="true"></i>${devTxt}</span>` : `<span class="pill neutral"><i class="status-dot" aria-hidden="true"></i>Menunggu input</span>`}
+        ${cloudUser ? `<span class="pcard-sync ${isSynced ? "" : "local"}"><i></i>${isSynced ? "Cloud" : "Lokal"}</span>` : ""}
+      </div>
+      <div class="pcard-actions">
+        <button type="button" class="btn-ghost-del" data-del="${p.id}" title="Hapus proyek">Hapus</button>
+        <button type="button" class="btn small primary" data-open="${p.id}">Buka</button>
+      </div>
+    </div>
+    <div class="pcard-foot">
       <div class="pcard-meta">
         <span class="pcard-org">${esc(P.kontraktor || "—")}</span>
         ${P.spk ? `<span class="pcard-code">${esc(P.spk)}</span>` : ""}
@@ -3651,29 +3681,6 @@ function cardProject(p) {
         <span class="qsep">·</span>
         <button type="button" class="qlink" data-open="${p.id}" data-otab="ba">Berita Acara</button>
       </div>
-    </div>
-    <div class="pcard-prog">
-      ${last >= 0 ? `
-        <div class="stat"><span class="pct">${fmt(real)}%</span><span>Renc. ${fmt(plan)}%</span></div>
-        <div class="bar" title="Realisasi ${fmt(real)}% vs rencana ${fmt(plan)}% (garis biru)">
-          <i style="width:${Math.min(100, plan)}%;background:var(--plan-soft)"></i>
-          <i style="width:${Math.min(100, real)}%;background:${tone === "bad" ? "var(--bad)" : "var(--real)"}"></i>
-          ${plan > 0 ? `<span class="bar-plan-tick" style="left:${Math.min(100, plan)}%"></span>` : ""}
-        </div>
-        <div class="sub"><span>Minggu ${roman(last + 1)}</span><span>dari ${N} minggu</span></div>
-      ` : `
-        <div class="stat"><span style="color:var(--ink-3);font-weight:500">Belum ada progress</span></div>
-        <div class="bar"></div>
-        <div class="sub"><span>Diubah ${new Date(p.updated).toLocaleDateString("id-ID")}</span></div>
-      `}
-    </div>
-    <div class="pcard-status">
-      ${last >= 0 ? `<span class="pill ${tone}"><i class="status-dot" aria-hidden="true"></i>${devTxt}</span>` : `<span class="pill neutral"><i class="status-dot" aria-hidden="true"></i>Menunggu input</span>`}
-      ${cloudUser ? `<span class="pcard-sync ${isSynced ? "" : "local"}"><i></i>${isSynced ? "Cloud" : "Lokal"}</span>` : ""}
-    </div>
-    <div class="pcard-actions">
-      <button type="button" class="btn-ghost-del" data-del="${p.id}" title="Hapus proyek">Hapus</button>
-      <button type="button" class="btn small primary" data-open="${p.id}">Buka</button>
     </div>
   </div>`;
 }
