@@ -111,13 +111,13 @@ aside.sidebar{width:var(--sb-w);flex:none;background:var(--sb);color:var(--sb-in
 .sb-pin{position:absolute;right:-13px;top:50%;transform:translateY(-50%);z-index:5;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#FFFFFF;border:1px solid #D4D4D8;color:#3F3F46;cursor:pointer;box-shadow:0 2px 6px rgba(24,24,27,.14);padding:0;transition:background .14s,color .14s,border-color .14s}
 .sb-pin:hover{background:var(--accent);border-color:var(--accent);color:#fff}
 .sb-pin svg{transition:transform .18s ease}
-body.sb-mini .sb-pin svg{transform:rotate(180deg)}
 .sb-close{display:none;background:transparent;border:0;color:var(--sb-muted);cursor:pointer;padding:6px;border-radius:6px}
 .sb-close:hover{background:var(--sb-2);color:#fff}
 @media (min-width:961px){
   body.sb-mini aside.sidebar{position:fixed;left:0;top:0;bottom:0;width:64px;z-index:50}
   body.sb-mini .app-main{padding-left:64px}
   body.sb-mini aside.sidebar:not(.sb-suppress):hover{width:var(--sb-w);box-shadow:0 12px 32px rgba(24,24,27,.28)}
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-pin svg{transform:rotate(180deg)}
   body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-brand{justify-content:center;padding:18px 0 14px}
   body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-brand-txt,
   body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-label,
