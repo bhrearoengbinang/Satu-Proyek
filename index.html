@@ -102,36 +102,37 @@ button,input,select,textarea{font:inherit;color:inherit}
 .sb-backdrop{position:fixed;inset:0;background:rgba(24,24,27,.52);backdrop-filter:blur(2px);z-index:35;display:none}
 .sb-backdrop.show{display:block}
 
-aside.sidebar{width:var(--sb-w);flex:none;background:var(--sb);color:var(--sb-ink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40;border-right:1px solid var(--sb-line);transition:transform .2s ease,width .18s ease,box-shadow .18s ease;overflow-x:hidden}
-.sb-brand{display:flex;align-items:center;gap:11px;padding:18px 16px 14px;border-bottom:1px solid var(--sb-line);white-space:nowrap}
+aside.sidebar{width:var(--sb-w);flex:none;background:var(--sb);color:var(--sb-ink);display:flex;flex-direction:column;position:sticky;top:0;height:100vh;z-index:40;border-right:1px solid var(--sb-line);transition:transform .2s ease,width .18s ease,box-shadow .18s ease;overflow:visible}
+.sb-brand{display:flex;align-items:center;gap:11px;padding:18px 16px 14px;border-bottom:1px solid var(--sb-line);white-space:nowrap;overflow:hidden}
 .sb-brand-mark{width:32px;height:32px;border-radius:8px;background:#2563EB;display:grid;place-items:center;flex:none}
 .sb-brand-txt{display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1}
 .sb-brand-txt b{font-size:15px;font-weight:600;color:#fff;letter-spacing:-.015em}
 .sb-brand-txt small{font-size:11px;color:var(--sb-muted)}
-.sb-pin{display:inline-flex;align-items:center;justify-content:center;width:28px;height:28px;flex:none;background:transparent;border:1px solid transparent;color:var(--sb-muted);cursor:pointer;border-radius:6px;transition:background .14s,color .14s,border-color .14s}
-.sb-pin:hover{background:var(--sb-2);color:#fff;border-color:#3F3F46}
+.sb-pin{position:absolute;right:-13px;top:50%;transform:translateY(-50%);z-index:5;display:inline-flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:#FFFFFF;border:1px solid #D4D4D8;color:#3F3F46;cursor:pointer;box-shadow:0 2px 6px rgba(24,24,27,.14);padding:0;transition:background .14s,color .14s,border-color .14s}
+.sb-pin:hover{background:var(--accent);border-color:var(--accent);color:#fff}
+.sb-pin svg{transition:transform .18s ease}
+body.sb-mini .sb-pin svg{transform:rotate(180deg)}
 .sb-close{display:none;background:transparent;border:0;color:var(--sb-muted);cursor:pointer;padding:6px;border-radius:6px}
 .sb-close:hover{background:var(--sb-2);color:#fff}
 @media (min-width:961px){
   body.sb-mini aside.sidebar{position:fixed;left:0;top:0;bottom:0;width:64px;z-index:50}
   body.sb-mini .app-main{padding-left:64px}
-  body.sb-mini aside.sidebar:hover,body.sb-mini aside.sidebar:focus-within{width:var(--sb-w);box-shadow:0 12px 32px rgba(24,24,27,.28)}
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-brand{justify-content:center;padding:18px 0 14px}
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-brand-txt,
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-pin,
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-label,
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-proj-box,
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-item span,
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-install-btn span,
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) #sbSyncText,
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-user-info{display:none}
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-item,
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-sync,
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-user,
-  body.sb-mini aside.sidebar:not(:hover):not(:focus-within) .sb-install-btn{justify-content:center;padding-left:0;padding-right:0}
+  body.sb-mini aside.sidebar:not(.sb-suppress):hover{width:var(--sb-w);box-shadow:0 12px 32px rgba(24,24,27,.28)}
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-brand{justify-content:center;padding:18px 0 14px}
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-brand-txt,
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-label,
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-proj-box,
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-item span,
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-install-btn span,
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) #sbSyncText,
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-user-info{display:none}
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-item,
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-sync,
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-user,
+  body.sb-mini aside.sidebar:is(.sb-suppress,:not(:hover)) .sb-install-btn{justify-content:center;padding-left:0;padding-right:0}
 }
 
-.sb-nav{flex:1;overflow-y:auto;padding:14px 10px;display:flex;flex-direction:column;gap:4px}
+.sb-nav{flex:1;overflow-y:auto;overflow-x:hidden;padding:14px 10px;display:flex;flex-direction:column;gap:4px}
 .sb-label{font-size:11.5px;font-weight:500;color:#A1A1AA;padding:12px 10px 4px}
 .sb-item{width:100%;display:flex;align-items:center;gap:10px;border:0;background:transparent;color:#D4D4D8;padding:9px 11px;border-radius:8px;cursor:pointer;font-size:13px;font-weight:500;text-align:left;transition:all .14s;white-space:nowrap}
 .sb-item svg{flex:none;opacity:.78}
@@ -144,7 +145,7 @@ aside.sidebar{width:var(--sb-w);flex:none;background:var(--sb);color:var(--sb-in
 .sb-proj-box .p-title{font-weight:600;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .sb-proj-box .p-sub{color:#A1A1AA;font-size:10.5px;margin-top:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 
-.sb-foot{padding:12px 10px 14px;border-top:1px solid var(--sb-line);display:flex;flex-direction:column;gap:8px}
+.sb-foot{padding:12px 10px 14px;border-top:1px solid var(--sb-line);display:flex;flex-direction:column;gap:8px;overflow:hidden}
 .sb-install-btn{width:100%;display:flex;align-items:center;justify-content:center;gap:7px;padding:8px 10px;border-radius:8px;border:1px solid rgba(59,130,246,.35);background:rgba(59,130,246,.12);color:#93C5FD;font-size:12.5px;font-weight:600;cursor:pointer;transition:all .15s}
 .sb-install-btn:hover{background:rgba(59,130,246,.22);color:#fff}
 .sb-sync{display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:8px;background:rgba(255,255,255,.04);font-size:11.5px;color:#D4D4D8}
@@ -542,12 +543,12 @@ td input.cell-in.n{text-align:right;font-family:var(--f-mono)}
 <div id="appShell" class="app-shell" hidden>
   <div id="sbBackdrop" class="sb-backdrop"></div>
   <aside id="sidebar" class="sidebar" aria-label="Navigasi utama">
+    <button type="button" class="sb-pin" id="btnSbPin" title="Sembunyikan sidebar (arahkan kursor untuk membuka)" aria-label="Sembunyikan sidebar"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg></button>
     <div class="sb-brand">
       <div class="sb-brand-mark" aria-hidden="true">
         <svg width="18" height="18" viewBox="0 0 22 22"><rect x="3" y="2" width="16" height="18" rx="3" fill="#fff"/><rect x="6" y="5.5" width="7" height="1.6" rx=".8" fill="#18181B"/><rect x="6" y="8.4" width="10" height="1.2" rx=".6" fill="#D4D4D8"/><path d="M6 16.8 C 9.5 16.8, 10.5 11.4, 15.6 11.4" fill="none" stroke="#F47230" stroke-width="2" stroke-linecap="round"/><circle cx="15.8" cy="11.4" r="1.4" fill="#3B82F6"/></svg>
       </div>
       <div class="sb-brand-txt"><b>SatuProyek</b><small>Administrasi Proyek</small></div>
-      <button type="button" class="sb-pin" id="btnSbPin" title="Minimize sidebar (arahkan kursor untuk membuka)" aria-label="Minimize sidebar"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M9 3v18"/></svg></button>
       <button type="button" class="sb-close" id="btnSbClose" aria-label="Tutup menu">✕</button>
     </div>
 
@@ -1030,13 +1031,26 @@ function applySbMini(mini) {
   document.body.classList.toggle("sb-mini", !!mini);
   const pin = $("#btnSbPin");
   if (pin) {
-    pin.title = mini ? "Kunci sidebar terbuka" : "Minimize sidebar (arahkan kursor untuk membuka)";
+    pin.title = mini ? "Kunci sidebar terbuka" : "Sembunyikan sidebar (arahkan kursor untuk membuka)";
+    pin.setAttribute("aria-label", mini ? "Kunci sidebar terbuka" : "Sembunyikan sidebar");
     pin.setAttribute("aria-pressed", mini ? "true" : "false");
   }
 }
 try { applySbMini(localStorage.getItem(SB_MINI_KEY) === "1"); } catch (e) {}
 if ($("#btnSbPin")) $("#btnSbPin").onclick = () => {
+  const sb = $("#sidebar"), pin = $("#btnSbPin");
   const next = !document.body.classList.contains("sb-mini");
+  if (pin) pin.blur();
+  if (sb) {
+    if (next) {
+      sb.classList.add("sb-suppress");
+      const clear = () => sb.classList.remove("sb-suppress");
+      sb.addEventListener("mouseleave", clear, { once: true });
+      setTimeout(() => { if (!sb.matches(":hover")) clear(); }, 260);
+    } else {
+      sb.classList.remove("sb-suppress");
+    }
+  }
   applySbMini(next);
   try { localStorage.setItem(SB_MINI_KEY, next ? "1" : "0"); } catch (e) {}
 };
@@ -3682,7 +3696,6 @@ function cardProject(p) {
     <div class="pcard-top">
       <div class="pcard-main">
         <button type="button" class="pcard-title" data-open="${p.id}">${esc(cleanTxt(P.judul) || "(tanpa judul)")}</button>
-        ${cleanTxt(P.lokasi) ? `<div class="pcard-loc" title="Lokasi proyek"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(cleanTxt(P.lokasi))}</span></div>` : ""}
       </div>
       <div class="pcard-prog">
         ${last >= 0 ? `
@@ -3710,6 +3723,7 @@ function cardProject(p) {
     </div>
     <div class="pcard-foot">
       <div class="pcard-meta">
+        ${cleanTxt(P.lokasi) ? `<span class="pcard-loc" title="Lokasi proyek"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0Z"/><circle cx="12" cy="10" r="3"/></svg><span>${esc(cleanTxt(P.lokasi))}</span></span>` : ""}
         <span class="pcard-org">${esc(P.kontraktor || "—")}</span>
         ${P.spk ? `<span class="pcard-code">${esc(P.spk)}</span>` : ""}
         <span>${stats}</span>
